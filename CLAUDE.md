@@ -50,7 +50,7 @@ There is no hard paywall. `Store.isPro = !purchasedSubscriptions.isEmpty || !pur
 - `PlanPickerView.swift` holds `PlanPicker`, `PlanPurchaseButton` (trial wording only for the yearly plan), `ProFeatureList` and `PaywallLegalFooter`, shared by `PaywallView` and `OnboardingPlansStep`. Adapted from yPrompt.
 - Purchases return whether they unlocked Pro, and screens close through `PlanPurchaseButton(onPurchased:)` / `PaywallLegalFooter(onRestored:)`. Never rely only on `onChange(of: store.isPro)`: when Pro is already on (`-bypassPaywall`, an older plan) it never changes and the paywall stays open.
 - Entitlements are kept as product IDs, not loaded products, so a subscriber keeps Pro offline.
-- Debug launch arguments: `-bypassPaywall` turns Pro on, `-forceFree` shows the free plan whatever was test-purchased.
+- Debug launch arguments: `-bypassPaywall` turns Pro on, `-forceFree` shows the free plan whatever was test-purchased. `-seedStoreDemo` fills an empty store with the App Store screenshot data (`StoreDemoData`).
 - Recurring reminders arrive when an operation is due, not before: don't promise otherwise.
 - `PaywallView(context:)` is always closable; `context` sets the headline (upgrade, asset limit, goals, recurring, export & import).
 - Purchases go through `store.purchase(product) { try await purchase($0) }` with `@Environment(\.purchase)`.
