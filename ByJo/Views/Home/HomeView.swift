@@ -168,16 +168,20 @@ struct HomeView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { homeWidth = $0 }
     }
 
-    @ViewBuilder
+    /// Sections with nothing to show yet (no goals, no operations…) draw no card, as in the list.
     private func homeCard(for section: HomeSection) -> some View {
-        if section.isPro && !store.unlocksPro {
-            cardContent(for: section)
-                .homeCardPadding()
-                .proLockedCard(title: section.title) { activeSheet = .proCharts }
-                .homeCardBackground()
-        } else {
-            cardContent(for: section)
-                .homeCard()
+        Group(subviews: sectionView(for: section)) { subviews in
+            if subviews.isEmpty {
+                EmptyView()
+            } else if section.isPro && !store.unlocksPro {
+                cardContent(for: section)
+                    .homeCardPadding()
+                    .proLockedCard(title: section.title) { activeSheet = .proCharts }
+                    .homeCardBackground()
+            } else {
+                cardContent(for: section)
+                    .homeCard()
+            }
         }
     }
 
@@ -251,14 +255,6 @@ struct HomeView: View {
                 }
             }
             .toolbar {
-                // Stays in reach once the row under the net worth has scrolled away.
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: addOperation) {
-                        VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
-                    }
-                    .disabled(assets.isEmpty)
-                }
-
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         activeSheet = .settings

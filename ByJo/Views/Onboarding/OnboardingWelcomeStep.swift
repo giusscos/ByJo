@@ -11,6 +11,7 @@ struct OnboardingWelcomeStep: View {
     let currencyCode: CurrencyCode
     let onStart: () -> Void
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var appeared = false
     @State private var wealth = SampleWealth()
 
@@ -38,7 +39,8 @@ struct OnboardingWelcomeStep: View {
                     .scaledToFit()
                     .frame(width: 72, height: 72)
                     .accessibilityHidden(true)
-                    .padding(.top, 40)
+                    // The page is centered on wide screens, and the open Duo is short.
+                    .padding(.top, horizontalSizeClass == .regular ? 8 : 40)
                     .onboardingAppear(appeared, delay: 0)
 
                 previewCard
@@ -57,10 +59,13 @@ struct OnboardingWelcomeStep: View {
                 }
                 .onboardingAppear(appeared, delay: 0.18)
             }
+            .pageColumn()
             .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
+        .centersShortPage()
         .background(KeyboardDismissOnAppear())
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(action: onStart) {
                 Text("Get Started")
                     .font(.headline)
@@ -70,8 +75,11 @@ struct OnboardingWelcomeStep: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
+            .pageColumn()
             .padding(.horizontal, 24)
+            .padding(.top, 8)
             .padding(.bottom, 8)
+            .background { BottomBarFade() }
             .onboardingAppear(appeared, delay: 0.30)
         }
         .onAppear { appeared = true }

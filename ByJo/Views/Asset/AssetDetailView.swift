@@ -197,12 +197,11 @@ struct AssetDetailView: View {
             } else {
                 EmptyStateView(
                     icon: "arrow.up.arrow.down",
-                    title: "No operations yet",
-                    actionTitle: "Add operation",
-                    action: addOperation
+                    title: "No operations yet"
                 )
             }
         }
+        .readableContentWidth()
         .navigationTitle(asset.name)
         .navigationBarTitleDisplayMode(.inline)
         // Deleted from its editor: nothing left to show.
@@ -246,13 +245,6 @@ struct AssetDetailView: View {
                     .disabled(selectedOperations.isEmpty)
                 }
             } else {
-                // Stays in reach once the row under the balance has scrolled away.
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: addOperation) {
-                        VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
-                    }
-                }
-
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {

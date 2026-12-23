@@ -31,4 +31,26 @@ extension View {
     func readableContentWidth(_ maxWidth: CGFloat = 720) -> some View {
         modifier(ReadableContentWidth(maxWidth: maxWidth))
     }
+
+    /// A centered column for pages that aren't lists (onboarding, paywall, What's New), so cards,
+    /// text and buttons don't stretch across an iPad. Use it on the content and on the bottom bar.
+    func pageColumn(_ maxWidth: CGFloat = 520) -> some View {
+        frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// On a ScrollView: a page shorter than a large screen sits in the middle instead of at the
+    /// top. Compact width is unchanged.
+    func centersShortPage() -> some View {
+        modifier(CentersShortPage())
+    }
+}
+
+private struct CentersShortPage: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    func body(content: Content) -> some View {
+        content
+            .defaultScrollAnchor(horizontalSizeClass == .regular ? .center : .top, for: .alignment)
+    }
 }

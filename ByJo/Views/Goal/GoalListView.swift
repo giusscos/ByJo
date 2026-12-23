@@ -111,15 +111,19 @@ struct GoalListView: View {
                 .listRowBackground(Color.clear)
             }
         }
+        .readableContentWidth()
         .navigationTitle("Goals")
         .toolbar {
-            ToolbarItem {
-                Button {
-                    activeSheet = .create
-                } label: {
-                    VersionedLabel(title: "Add goal", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
+            // An empty list has its own button.
+            if !goals.isEmpty {
+                ToolbarItem {
+                    Button {
+                        activeSheet = .create
+                    } label: {
+                        VersionedLabel(title: "Add goal", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
+                    }
+                    .disabled(assets.isEmpty)
                 }
-                .disabled(assets.isEmpty)
             }
         }
         .sheet(item: $activeSheet) { sheet in

@@ -52,8 +52,7 @@ struct ReviewInviteView: View {
                         .frame(minHeight: 44)
                 }
             }
-            .frame(maxWidth: 480)
-            .frame(maxWidth: .infinity)
+            .pageColumn(480)
             .padding(.horizontal, 24)
             .padding(.top, 40)
             .padding(.bottom, 8)

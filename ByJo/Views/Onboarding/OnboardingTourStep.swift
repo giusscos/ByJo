@@ -67,6 +67,7 @@ struct OnboardingTourStep: View {
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
             }
+            .pageColumn()
             .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 8)
@@ -94,12 +95,12 @@ struct OnboardingTourStep: View {
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 520)
             }
-            .frame(maxWidth: .infinity)
+            .pageColumn()
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
         }
+        .centersShortPage()
     }
 
     @ViewBuilder

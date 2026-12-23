@@ -69,6 +69,7 @@ struct SearchView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Search")
             .searchable(text: $searchText, prompt: "Assets, operations, categories…")
         }

@@ -5,13 +5,14 @@
 
 import SwiftUI
 
-/// What an empty list shows: what belongs there, and the button that adds the first one.
+/// What an empty list shows: what belongs there, and the button that adds the first one, unless
+/// the page already has it.
 struct EmptyStateView: View {
     let icon: String
     let title: LocalizedStringKey
     var message: LocalizedStringKey?
-    let actionTitle: LocalizedStringKey
-    let action: () -> Void
+    var actionTitle: LocalizedStringKey?
+    var action: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 12) {
@@ -33,15 +34,17 @@ struct EmptyStateView: View {
                     .multilineTextAlignment(.center)
             }
 
-            Button(action: action) {
-                Text(actionTitle)
-                    .font(.headline)
-                    .padding(.horizontal, 8)
+            if let actionTitle {
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(.headline)
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .padding(.top, 4)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)

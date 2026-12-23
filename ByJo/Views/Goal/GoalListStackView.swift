@@ -46,6 +46,8 @@ struct GoalListStackView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
+                    // Plain buttons react only where something is drawn, not in the gap.
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
 
@@ -54,6 +56,7 @@ struct GoalListStackView: View {
                         GoalDetailView(goal: goal, asset: asset)
                     } label: {
                         GoalHomeSummary(goal: goal, asset: asset)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }

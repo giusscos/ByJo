@@ -201,7 +201,6 @@ struct OperationListView: View {
                 EmptyStateView(
                     icon: "arrow.up.arrow.down",
                     title: "Log your first transaction",
-                    message: "Tap + to record inflows or outflows and keep your balances up to date.",
                     actionTitle: "Add operation",
                     action: addOperation
                 )
@@ -259,7 +258,8 @@ struct OperationListView: View {
                     .disabled(selectedOperations.isEmpty)
                 }
             } else {
-                if !assets.isEmpty {
+                // An empty list has its own button.
+                if !assets.isEmpty, !operations.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(action: addOperation) {
                             VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")

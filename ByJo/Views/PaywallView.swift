@@ -61,11 +61,14 @@ struct PaywallView: View {
                         .padding(16)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                 }
+                .pageColumn()
                 .padding(20)
             }
+            .centersShortPage()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !dynamicTypeSize.isAccessibilitySize {
                     purchaseBar
+                        .pageColumn()
                         .padding(.horizontal, 20)
                         .padding(.top, 12)
                         .padding(.bottom, 8)

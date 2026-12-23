@@ -68,12 +68,13 @@ A default `CategoryOperation("General")` is created when onboarding finishes. If
 ## Navigation
 
 - No mixed "…" menus. Things set once live in `SettingsView` (gear on Home): Pro, currency, amount format, Customize Home, categories, goals, recurring, Wallet, App Lock, export & import, rate, privacy and the debug tools.
-- What people do often is a `QuickActionsRow` under the main number (Home and asset detail), plus a "+" in the toolbar. Lists have one filter and sort menu (`FilterMenuLabel`) and show active filters in an `ActiveFiltersRow`.
+- What people do often is a `QuickActionsRow` under the main number (Home and asset detail). Each action appears once per screen: no "+" in the toolbar where the row has it, and lists show their toolbar "+" only once they have items (an empty list has its own button). Lists have one filter and sort menu (`FilterMenuLabel`) and show active filters in an `ActiveFiltersRow`.
 - Empty lists use `EmptyStateView`. Screens opened both as a sheet and pushed use `EmbeddableNavigationStack(isPushed:)`; never nest a `NavigationStack` in a pushed view.
 - `AssetFormFields` is the one form for adding or editing an asset, shared by onboarding and `EditAssetView`. Editors end with `.savesWhenClosed()`: SwiftData's autosave waits, and a force quit right after saving lost the entry.
 - Tips show inside the page (`QuickActionsRow`), not with `popoverTip`, which touches the screen edges on iPhone. `BottomBarFade` must never take taps outside its bar.
 - Notifications are asked for only when needed: setting an operation to recurring, or starting the trial. Never in onboarding.
 - Animated previews live in `FeatureScenes.swift` and are shared by the tour and `PaywallView` (`illustration`). They use made-up data, play only while on screen, and show their finished picture with Reduce Motion. Only sample amounts move at random (`SampleWealth`), never the user's own; the plans step counts up to the real net worth once.
+- Nothing stretches across an iPad or the open Duo: lists that can fill the screen use `.readableContentWidth()` (720 pt), and other pages (onboarding, paywall, What's New) use `.pageColumn()` on both the content and the bottom bar, plus `.centersShortPage()` on the ScrollView.
 - Editors: Cancel on the left, Save on the right, Delete at the bottom with a confirmation. New operations open on the amount, set to outflow, with the last used account and category.
 - Inflow is an up arrow, outflow a down arrow, everywhere. Asset types have an icon and color (`AssetType+Icon.swift`).
 - Debug builds: Settings > Debug > Full Reset (`DebugReset`) erases everything and starts onboarding again; StoreKit test purchases stay.

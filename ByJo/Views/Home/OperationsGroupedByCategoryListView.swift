@@ -64,12 +64,12 @@ struct OperationsGroupedByCategoryListView: View {
                             Text(abs(total), format: compactNumber ? .currency(code: currencyCode.rawValue).notation(.compactName) : .currency(code: currencyCode.rawValue))
                                 .font(.title)
                                 .fontWeight(.semibold)
-                                .contentTransition(.numericText(value: compactNumber ? 0 : 1))
                         }
                     }
                 }
             }
         }
+        .readableContentWidth()
         .navigationTitle("Categories overview")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -77,24 +77,6 @@ struct OperationsGroupedByCategoryListView: View {
                     addCategory = true
                 } label: {
                     VersionedLabel(title: "Add category", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
-                }
-            }
-            
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Section {
-                        Button {
-                            withAnimation {
-                                withAnimation {
-                                    compactNumber.toggle()
-                                }
-                            }
-                        } label: {
-                            Label(compactNumber ? "Long amount" : "Short amount", systemImage: compactNumber ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
-                        }
-                    }
-                } label: {
-                    VersionedLabel(title: "Menu", newSystemImage: "ellipsis", oldSystemImage: "ellipsis.circle")
                 }
             }
         }

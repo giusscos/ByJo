@@ -180,7 +180,8 @@ struct AssetListView: View {
                 }
             }
             
-            if isEditMode == .inactive {
+            // An empty list has its own button.
+            if isEditMode == .inactive, !assets.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         activeSheet = .createAsset

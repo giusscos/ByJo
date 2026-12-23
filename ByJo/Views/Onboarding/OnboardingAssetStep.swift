@@ -71,6 +71,8 @@ struct OnboardingAssetStep: View {
                 .id(Self.formID)
                 .onboardingAppear(appeared, delay: 0.14)
             }
+            // The form has its own side margins (24): its boxes end up as wide as the button.
+            .pageColumn(568)
             .padding(.vertical, 8)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -86,6 +88,7 @@ struct OnboardingAssetStep: View {
             .buttonBorderShape(.capsule)
             .controlSize(.large)
             .disabled(parsedBalance == nil)
+            .pageColumn()
             .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 12)
@@ -96,7 +99,9 @@ struct OnboardingAssetStep: View {
         .onAppear {
             UITextField.appearance().clearButtonMode = .never
             appeared = true
-            // The balance is the only required field, so start there.
+            // The balance is the only required field, so start there. Not on iPad, where the
+            // number pad is a popover that covers the form.
+            guard UIDevice.current.userInterfaceIdiom != .pad else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { focusedField = .balance }
         }
         .onDisappear { focusedField = nil }

@@ -58,11 +58,14 @@ struct OnboardingPlansStep: View {
                     .padding(16)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
             }
+            .pageColumn()
             .padding(24)
         }
+        .centersShortPage()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !dynamicTypeSize.isAccessibilitySize {
                 purchaseBar
+                    .pageColumn()
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
                     .padding(.bottom, 8)

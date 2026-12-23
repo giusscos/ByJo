@@ -64,6 +64,7 @@ struct RecurringOperationListView: View {
                 ContentUnavailableView("No recurring operations yet", systemImage: "repeat", description: Text("Schedule bills and income, with a reminder when each one is due."))
             }
         }
+        .readableContentWidth()
         .navigationTitle("Recurring Operations")
     }
     

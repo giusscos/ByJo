@@ -68,12 +68,12 @@ struct WhatsNewView: View {
 
                 reviewCard
             }
-            .frame(maxWidth: 520)
-            .frame(maxWidth: .infinity)
+            .pageColumn()
             .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        .centersShortPage()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(action: onDismiss) {
                 Text("Continue")
@@ -84,10 +84,9 @@ struct WhatsNewView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .frame(maxWidth: 520)
+            .pageColumn()
             .padding(.horizontal, 24)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
             .background { BottomBarFade() }
         }
         .sheet(isPresented: $showReview) {
