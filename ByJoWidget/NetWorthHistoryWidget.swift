@@ -48,20 +48,6 @@ struct NetWorthHistoryWidget: Widget {
     }
 }
 
-private func nwhFmt(_ v: Double, currency: String, compact: Bool) -> String {
-    if compact {
-        let sym = NumberFormatter().then { $0.numberStyle = .currency; $0.currencyCode = currency }.currencySymbol ?? "$"
-        if abs(v) >= 1_000_000 { return sym + String(format: "%.1fM", v / 1_000_000) }
-        if abs(v) >= 1_000     { return sym + String(format: "%.1fK", v / 1_000) }
-    }
-    let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = currency; f.maximumFractionDigits = 0
-    return f.string(from: NSNumber(value: v)) ?? "\(v)"
-}
-
-private extension NumberFormatter {
-    func then(_ block: (NumberFormatter) -> Void) -> NumberFormatter { block(self); return self }
-}
-
 private struct NWHChart: View {
     let points: [WNetWorthHistoryData.Point]
     let lineColor: Color
@@ -100,7 +86,7 @@ private struct NWHChart: View {
                 AxisMarks { value in
                     AxisValueLabel {
                         if let d = value.as(Double.self) {
-                            Text(nwhFmt(d, currency: currencyCode, compact: true)).font(.caption2)
+                            Text(widgetAmount(d, currency: currencyCode, compact: true)).font(.caption2)
                         }
                     }
                     AxisGridLine().foregroundStyle(Color.secondary.opacity(0.15))
@@ -130,14 +116,14 @@ private struct NWHSmall: View {
             Label("Net Worth", systemImage: "chart.line.uptrend.xyaxis")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(nwhFmt(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+            Text(widgetAmount(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                 .font(.title3.bold())
                 .fontDesign(.rounded)
                 .minimumScaleFactor(0.6).lineLimit(1)
             if entry.data.points.count > 1 {
                 HStack(spacing: 2) {
                     Image(systemName: entry.data.delta >= 0 ? "arrow.up" : "arrow.down")
-                    Text(nwhFmt(abs(entry.data.delta), currency: entry.data.currencyCode, compact: true))
+                    Text(widgetAmount(abs(entry.data.delta), currency: entry.data.currencyCode, compact: true))
                 }
                 .font(.caption2).fontWeight(.semibold).foregroundStyle(lineColor)
                 NWHChart(points: entry.data.points, lineColor: lineColor)
@@ -161,7 +147,7 @@ private struct NWHMedium: View {
                     Label("Net Worth History", systemImage: "chart.line.uptrend.xyaxis")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    Text(nwhFmt(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                    Text(widgetAmount(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                         .font(.title.bold())
                         .fontDesign(.rounded)
                         .minimumScaleFactor(0.6).lineLimit(1)
@@ -170,7 +156,7 @@ private struct NWHMedium: View {
                 if entry.data.points.count > 1 {
                     HStack(spacing: 3) {
                         Image(systemName: entry.data.delta >= 0 ? "arrow.up" : "arrow.down")
-                        Text(nwhFmt(abs(entry.data.delta), currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                        Text(widgetAmount(abs(entry.data.delta), currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                     }
                     .font(.caption).fontWeight(.semibold).foregroundStyle(lineColor)
                 }
@@ -198,14 +184,14 @@ private struct NWHLarge: View {
                 .foregroundStyle(.secondary)
 
             HStack(alignment: .lastTextBaseline, spacing: 8) {
-                Text(nwhFmt(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                Text(widgetAmount(entry.data.currentNetWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                     .font(.largeTitle.bold())
                     .fontDesign(.rounded)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 if entry.data.points.count > 1 {
                     HStack(spacing: 3) {
                         Image(systemName: entry.data.delta >= 0 ? "arrow.up" : "arrow.down")
-                        Text(nwhFmt(abs(entry.data.delta), currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                        Text(widgetAmount(abs(entry.data.delta), currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                     }
                     .font(.subheadline).fontWeight(.semibold).foregroundStyle(lineColor)
                 }

@@ -56,20 +56,6 @@ struct NetWorthWidget: Widget {
 private let wPalette: [Color] = [.blue, .green, .orange, .purple, .cyan, .pink, .yellow, .indigo]
 private func wColor(_ i: Int) -> Color { wPalette[i % wPalette.count] }
 
-private func wFormatted(_ v: Double, currency: String, compact: Bool) -> String {
-    if compact {
-        let sym = NumberFormatter().then { $0.numberStyle = .currency; $0.currencyCode = currency }.currencySymbol ?? "$"
-        if abs(v) >= 1_000_000 { return sym + String(format: "%.1fM", v / 1_000_000) }
-        if abs(v) >= 1_000     { return sym + String(format: "%.1fK", v / 1_000) }
-    }
-    let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = currency; f.maximumFractionDigits = 0
-    return f.string(from: NSNumber(value: v)) ?? "\(v)"
-}
-
-private extension NumberFormatter {
-    func then(_ block: (NumberFormatter) -> Void) -> NumberFormatter { block(self); return self }
-}
-
 // MARK: - Views
 
 struct NetWorthWidgetView: View {
@@ -92,7 +78,7 @@ private struct NWSmall: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             Spacer()
-            Text(wFormatted(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+            Text(widgetAmount(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                 .font(.title.bold())
                 .fontDesign(.rounded)
                 .minimumScaleFactor(0.6).lineLimit(1)
@@ -110,7 +96,7 @@ private struct NWMedium: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(wFormatted(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                Text(widgetAmount(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                     .font(.title.bold())
                     .fontDesign(.rounded)
                     .minimumScaleFactor(0.5).lineLimit(1)
@@ -122,7 +108,7 @@ private struct NWMedium: View {
                         Circle().fill(wColor(a.colorIndex)).frame(width: 7, height: 7)
                         Text(a.name).font(.caption2).lineLimit(1)
                         Spacer()
-                        Text(wFormatted(a.balance, currency: entry.data.currencyCode, compact: true))
+                        Text(widgetAmount(a.balance, currency: entry.data.currencyCode, compact: true))
                             .font(.caption2).fontWeight(.semibold).foregroundStyle(.secondary)
                     }
                 }
@@ -142,18 +128,18 @@ private struct NWLarge: View {
             
             Spacer()
             
-            Text(wFormatted(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+            Text(widgetAmount(entry.data.netWorth, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                 .font(.largeTitle.bold())
                 .fontDesign(.rounded)
                 .minimumScaleFactor(0.5).lineLimit(1)
             Divider()
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(entry.data.assets, id: \.id) { a in
+                ForEach(entry.data.assets.prefix(7)) { a in
                     HStack {
                         Circle().fill(wColor(a.colorIndex)).frame(width: 8, height: 8)
                         Text(a.name).font(.subheadline).lineLimit(1)
                         Spacer()
-                        Text(wFormatted(a.balance, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                        Text(widgetAmount(a.balance, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                             .font(.subheadline).fontWeight(.semibold)
                             .foregroundStyle(a.balance >= 0 ? Color.primary : Color.red)
                     }

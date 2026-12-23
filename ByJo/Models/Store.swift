@@ -20,7 +20,9 @@ final class Store {
     static let freeAssetLimit = 3
 
     private var subscriptions: [Product] = []
-    var purchasedSubscriptions: [Product] = []
+    /// Active entitlements, by product ID. Kept apart from the loaded products, so a
+    /// subscriber who opens the app offline keeps Pro.
+    private(set) var purchasedSubscriptionIDs: Set<String> = []
     var isLoading: Bool = true
     /// Days of the yearly plan's free trial the user can still redeem, or nil.
     private(set) var yearlyTrialDays: Int?
@@ -38,7 +40,7 @@ final class Store {
     let lifetimeProductId: String = "com.giusscos.byjoLifetime"
 
     private var storeProducts: [Product] = []
-    var purchasedProducts: [Product] = []
+    private(set) var purchasedLifetimeIDs: Set<String> = []
 
     var updateListenerTask: Task<Void, Error>? = nil
 
@@ -51,9 +53,22 @@ final class Store {
         #endif
     }()
 
+    /// `-forceFree` shows the free plan in debug builds, whatever was test-purchased.
+    private let forceFree: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-forceFree")
+        #else
+        return false
+        #endif
+    }()
+
     var isPro: Bool {
-        bypassPaywall || !purchasedSubscriptions.isEmpty || !purchasedProducts.isEmpty
+        if forceFree { return false }
+        return bypassPaywall || !purchasedSubscriptionIDs.isEmpty || !purchasedLifetimeIDs.isEmpty
     }
+
+    /// False for lifetime owners, who have no subscription to manage.
+    var hasSubscription: Bool { !purchasedSubscriptionIDs.isEmpty }
 
     /// Whether Pro features open. True while StoreKit is still loading, so subscribers
     /// never hit a lock in the first moments after launch.
@@ -86,8 +101,9 @@ final class Store {
     }
 
     func listenForTransactions() -> Task<Void, Error> {
-        return Task.detached {
+        return Task.detached { [weak self] in
             for await result in Transaction.updates {
+                guard let self else { return }
                 do {
                     let transaction = try self.checkVerified(result)
                     // Directly update purchased state from the verified transaction —
@@ -101,26 +117,27 @@ final class Store {
         }
     }
 
+    /// Unlocks what a verified transaction bought. Returns whether it is a Pro plan.
     @MainActor
-    func handleVerifiedTransaction(_ transaction: Transaction) {
-        guard transaction.revocationDate == nil else { return }
-        switch transaction.productType {
-        case .autoRenewable:
-            if let sub = subscriptions.first(where: { $0.id == transaction.productID }),
-               !purchasedSubscriptions.contains(where: { $0.id == sub.id }) {
-                purchasedSubscriptions.append(sub)
-                print("[Store] handleVerifiedTransaction — subscription: \(sub.id)")
-            }
-        case .nonConsumable:
-            if let product = storeProducts.first(where: { $0.id == transaction.productID }),
-               !purchasedProducts.contains(where: { $0.id == product.id }) {
-                purchasedProducts.append(product)
-                print("[Store] handleVerifiedTransaction — lifetime: \(product.id)")
-            }
-        default:
-            break
+    @discardableResult
+    func handleVerifiedTransaction(_ transaction: Transaction) async -> Bool {
+        // A refund: ask StoreKit what is left.
+        guard transaction.revocationDate == nil else {
+            await updateCustomerProductStatus()
+            return false
+        }
+        let id = transaction.productID
+        if productIds.contains(id) {
+            // Renewals and past periods also arrive here; an expired one unlocks nothing.
+            guard transaction.expirationDate.map({ $0 > .now }) ?? true else { return false }
+            purchasedSubscriptionIDs.insert(id)
+        } else if productLifetimeIds.contains(id) {
+            purchasedLifetimeIDs.insert(id)
+        } else {
+            return false
         }
         saveProAccess()
+        return true
     }
 
     // Called from subscriptionStatusTask — uses status objects StoreKit already has,
@@ -134,18 +151,16 @@ final class Store {
             return
         }
 
-        var matched: [Product] = []
+        var matched: Set<String> = []
         for status in active {
-            if case .verified(let tx) = status.transaction,
-               let sub = subscriptions.first(where: { $0.id == tx.productID }) {
-                matched.append(sub)
+            if case .verified(let tx) = status.transaction, productIds.contains(tx.productID) {
+                matched.insert(tx.productID)
                 scheduleTrialEndingReminder(for: tx)
-                print("[Store] updateSubscriptionStatus — matched: \(tx.productID)")
             }
         }
 
         if !matched.isEmpty {
-            purchasedSubscriptions = matched
+            purchasedSubscriptionIDs = matched
             saveProAccess()
         } else {
             await updateCustomerProductStatus()
@@ -220,31 +235,35 @@ final class Store {
     }
 
     /// Buys a product. Pass `@Environment(\.purchase)` as `perform` so StoreKit can
-    /// present its sheet in the right scene.
+    /// present its sheet in the right scene. Returns true once the purchase went through and
+    /// Pro is unlocked; false when it was cancelled or waits for approval.
     @MainActor
     func purchase(
         _ product: Product,
         perform: (Product) async throws -> Product.PurchaseResult
-    ) async throws {
+    ) async throws -> Bool {
         let result = try await perform(product)
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
-            handleVerifiedTransaction(transaction)
+            let unlocked = await handleVerifiedTransaction(transaction)
             await transaction.finish()
             await refreshTrialEligibility()
+            return unlocked
         case .pending, .userCancelled:
             // Ask to Buy and similar: the entitlement arrives later through Transaction.updates.
-            break
+            return false
         @unknown default:
-            break
+            return false
         }
     }
 
+    /// Returns whether Pro is unlocked after asking the App Store for past purchases.
     @MainActor
-    func restorePurchases() async {
-        try? await AppStore.sync()
+    func restorePurchases() async throws -> Bool {
+        try await AppStore.sync()
         await updateCustomerProductStatus()
+        return isPro
     }
 
     func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
@@ -258,34 +277,25 @@ final class Store {
 
     @MainActor
     func updateCustomerProductStatus() async {
-        var newSubscriptions: [Product] = []
-        var newProducts: [Product] = []
+        var subscriptionIDs: Set<String> = []
+        var lifetimeIDs: Set<String> = []
 
         for await result in Transaction.currentEntitlements {
             do {
                 let transaction = try checkVerified(result)
-
-                switch transaction.productType {
-                case .autoRenewable:
-                    if let subscription = subscriptions.first(where: { $0.id == transaction.productID }) {
-                        newSubscriptions.append(subscription)
-                    }
-                case .nonConsumable:
-                    if let storeProduct = storeProducts.first(where: { $0.id == transaction.productID }) {
-                        newProducts.append(storeProduct)
-                    }
-                default:
-                    break
+                if productIds.contains(transaction.productID) {
+                    subscriptionIDs.insert(transaction.productID)
+                } else if productLifetimeIds.contains(transaction.productID) {
+                    lifetimeIDs.insert(transaction.productID)
                 }
-
                 await transaction.finish()
             } catch {
                 print("[Store] entitlement verification failed: \(error)")
             }
         }
 
-        purchasedSubscriptions = newSubscriptions
-        purchasedProducts = newProducts
+        purchasedSubscriptionIDs = subscriptionIDs
+        purchasedLifetimeIDs = lifetimeIDs
         saveProAccess()
     }
 

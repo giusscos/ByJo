@@ -17,7 +17,6 @@ struct AssetDetailView: View {
         case editOperation(AssetOperation)
         case createGoal
         case editGoal(Goal)
-        case viewGoal
         case viewCategories
         case swapAssetOperation
         
@@ -35,8 +34,6 @@ struct AssetDetailView: View {
                     return "creteGoal"
                 case .editGoal(let goal):
                     return "editGoal-\(goal.id)"
-                case .viewGoal:
-                    return "viewGoal"
                 case .viewCategories:
                     return "viewCategories"
                 case .swapAssetOperation:
@@ -46,7 +43,9 @@ struct AssetDetailView: View {
     }
     
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dismiss) private var dismiss
 
+    @AppStorage("currencyCode") private var currencyCode: CurrencyCode = .usd
     @AppStorage("showAssetBalanceChart") private var showAssetBalanceChart: Bool = true
     
     var asset: Asset
@@ -89,277 +88,285 @@ struct AssetDetailView: View {
         }.sorted { $0.date > $1.date }
     }
     
+    private var categoriesInUse: [CategoryOperation] {
+        let used = Set((asset.operations ?? []).compactMap(\.category))
+        return categories.filter(used.contains)
+    }
+
+    private func linkedOperation(for operation: AssetOperation) -> AssetOperation? {
+        guard let swapId = operation.swapId else { return nil }
+        return allOperations.first(where: { $0.id != operation.id && $0.swapId == swapId })
+    }
+
+    /// Operations need a category, so without one that comes first.
+    private func addOperation() {
+        activeSheet = categories.isEmpty ? .viewCategories : .createOperation
+    }
+
+    private var balanceHeader: some View {
+        VStack(spacing: 20) {
+            VStack(spacing: 4) {
+                HStack(spacing: 6) {
+                    Image(systemName: asset.type.icon)
+                    Text(asset.type.displayName)
+                }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+
+                // To the cent, whatever the amount setting: this is the place to check it.
+                Text(asset.calculateCurrentBalance(), format: .currency(code: currencyCode.rawValue))
+                    .scaledFont(size: 40, weight: .bold, design: .rounded, maxSize: 72)
+                    .foregroundStyle(asset.type.isDebt ? Color.red : Color.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .contentTransition(.numericText())
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(asset.type.displayName))
+            .accessibilityValue(Text(asset.calculateCurrentBalance().accessibilityCurrency(currencyCode)))
+
+            QuickActionsRow(actions: [
+                QuickAction(id: "operation", title: "Operation", accessibilityTitle: "Add operation", icon: "plus", isProminent: true, action: addOperation),
+                QuickAction(id: "value", title: "Update value", accessibilityTitle: "Update value", icon: "arrow.triangle.2.circlepath") { activeSheet = .updateValue },
+                QuickAction(id: "swap", title: "Move money", accessibilityTitle: "Transfer Between Assets", icon: "arrow.left.arrow.right", isEnabled: assets.count > 1) { activeSheet = .swapAssetOperation },
+                QuickAction(id: "goal", title: "Goal", accessibilityTitle: "Add goal", icon: "target") { activeSheet = .createGoal }
+            ])
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     var body: some View {
-        NavigationStack {
-            List(selection: $selectedOperations) {
-                if showAssetBalanceChart {
-                    AssetBalanceHistorySection(asset: asset)
-                }
+        List(selection: $selectedOperations) {
+            Section {
+                balanceHeader
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
 
-                if !filteredAndSortedOperations.isEmpty {
-                    ForEach(filteredAndSortedOperations) { item in
-                        Section {
-                            ForEach(item.operations) { operation in
-                                NavigationLink {
-                                    OperationDetailView(operation: operation)
-                                } label: {
-                                    AssetOperationRow(operation: operation)
-                                }
-                                .tag(operation)
-                                .swipeActions (edge: .trailing) {
-                                    Button (role: .destructive) {
-                                        deleteOperation(operation)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                    
-                                    Button {
-                                        activeSheet = .editOperation(operation)
-                                    } label: {
-                                        Label("Edit", systemImage: "pencil")
-                                    }
-                                    .tint(.blue)
-                                }
-                            }
-                        } header: {
-                            Text(item.date.formatted(.dateTime.day().month().year()))
-                                .headerProminence(.increased)
-                        }
-                    }
-                } else {
-                    VStack {
-                        Text(categories.isEmpty ? "No categories found 😕" : "No operations found 😕")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        
-                        Text(categories.isEmpty ? "Start adding categories" : "Start adding operations")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        
-                        Button {
-                            activeSheet = categories.isEmpty ? .viewCategories : .createOperation
+            if showAssetBalanceChart {
+                AssetBalanceHistorySection(asset: asset)
+            }
+
+            if !(asset.goals ?? []).isEmpty {
+                Section("Goals") {
+                    ForEach(asset.goals ?? []) { goal in
+                        NavigationLink {
+                            GoalDetailView(goal: goal, asset: asset)
                         } label: {
-                            Text(categories.isEmpty ? "Add categories" : "Add operations")
-                                .font(.headline)
+                            GoalRowView(goal: goal, asset: asset)
                         }
-                        .tint(.accent)
-                        .buttonBorderShape(.capsule)
-                        .buttonStyle(.bordered)
                     }
-                    .frame(maxWidth: .infinity)
-
                 }
             }
-            .navigationTitle(asset.name)
-            .toolbar {
-                if !(asset.operations ?? []).isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        EditButton()
-                    }
-                }
 
-                if isEditMode == .active {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Button {
-                                showingBulkCategorySheet = true
+            if let filterCategory {
+                ActiveFiltersRow(names: [filterCategory.name]) { self.filterCategory = nil }
+            }
+
+            if !filteredAndSortedOperations.isEmpty {
+                ForEach(filteredAndSortedOperations) { item in
+                    Section {
+                        ForEach(item.operations) { operation in
+                            NavigationLink {
+                                OperationDetailView(operation: operation, linkedOperation: linkedOperation(for: operation))
                             } label: {
-                                Label("Change Category", systemImage: "tag")
+                                OperationRow(operation: operation, showsAsset: false)
                             }
-                            .disabled(categories.isEmpty)
-
-                            Button {
-                                showingBulkAssetSheet = true
-                            } label: {
-                                Label("Change Asset", systemImage: "building.columns")
-                            }
-                            .disabled(assets.count < 2)
-                        } label: {
-                            Label("Reassign", systemImage: "arrow.left.arrow.right")
-                        }
-                        .disabled(selectedOperations.isEmpty)
-                    }
-
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(role: .destructive) {
-                            showingBulkDeleteAlert = true
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        .tint(.red)
-                        .disabled(selectedOperations.isEmpty)
-                    }
-                } else {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            activeSheet = categories.isEmpty ? .viewCategories : .createOperation
-                        } label: {
-                            VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
-                        }
-                    }
-
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Section {
-                                Button {
-                                    activeSheet = .editAsset
+                            .tag(operation)
+                            .swipeActions (edge: .trailing) {
+                                Button (role: .destructive) {
+                                    deleteOperation(operation)
                                 } label: {
-                                    Label("Edit asset", systemImage: "pencil")
-                                }
-
-                                Button {
-                                    activeSheet = .updateValue
-                                } label: {
-                                    Label("Update value", systemImage: "arrow.triangle.2.circlepath")
+                                    Label("Delete", systemImage: "trash")
                                 }
                                 
                                 Button {
-                                    activeSheet = .swapAssetOperation
+                                    activeSheet = .editOperation(operation)
                                 } label: {
-                                    Label("Swap", systemImage: "arrow.up.arrow.down")
+                                    Label("Edit", systemImage: "pencil")
                                 }
-                                .disabled(assets.count < 2)
+                                .tint(.blue)
                             }
-                            
-                            Section {
-                                Button {
-                                    activeSheet = .createGoal
-                                } label: {
-                                    Label("Add goal", systemImage: "plus")
-                                }
-                                
-                                Button {
-                                    activeSheet = .viewGoal
-                                } label: {
-                                    Label("Goal list", systemImage: "list.bullet")
-                                }
-                            }
-                            
-                            Section {
-                                Button {
-                                    activeSheet = .viewCategories
-                                } label: {
-                                    Label("Categories", systemImage: "list.bullet")
-                                }
-                            }
+                        }
+                    } header: {
+                        Text(item.date.formatted(.dateTime.day().month().year()))
+                            .headerProminence(.increased)
+                    }
+                }
+            } else {
+                EmptyStateView(
+                    icon: "arrow.up.arrow.down",
+                    title: "No operations yet",
+                    actionTitle: "Add operation",
+                    action: addOperation
+                )
+            }
+        }
+        .navigationTitle(asset.name)
+        .navigationBarTitleDisplayMode(.inline)
+        // Deleted from its editor: nothing left to show.
+        .onChange(of: assets) { _, new in
+            if !new.contains(asset) { dismiss() }
+        }
+        .toolbar {
+            if isEditMode == .active {
+                ToolbarItem(placement: .confirmationAction) {
+                    EditButton()
+                }
 
-                            Section {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showingBulkCategorySheet = true
+                        } label: {
+                            Label("Change Category", systemImage: "tag")
+                        }
+                        .disabled(categories.isEmpty)
+
+                        Button {
+                            showingBulkAssetSheet = true
+                        } label: {
+                            Label("Change Asset", systemImage: "building.columns")
+                        }
+                        .disabled(assets.count < 2)
+                    } label: {
+                        Label("Reassign", systemImage: "arrow.left.arrow.right")
+                    }
+                    .disabled(selectedOperations.isEmpty)
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        showingBulkDeleteAlert = true
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                    .tint(.red)
+                    .disabled(selectedOperations.isEmpty)
+                }
+            } else {
+                // Stays in reach once the row under the balance has scrolled away.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: addOperation) {
+                        VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
+                    }
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            activeSheet = .editAsset
+                        } label: {
+                            Label("Edit asset", systemImage: "pencil")
+                        }
+
+                        Button {
+                            withAnimation { showAssetBalanceChart.toggle() }
+                        } label: {
+                            Label(
+                                showAssetBalanceChart ? "Hide chart" : "Show chart",
+                                systemImage: showAssetBalanceChart ? "eye.slash" : "chart.line.uptrend.xyaxis"
+                            )
+                        }
+
+                        if !(asset.operations ?? []).isEmpty {
+                            Section("Operations") {
                                 Button {
-                                    withAnimation {
-                                        showAssetBalanceChart.toggle()
-                                    }
+                                    withAnimation { isEditMode = .active }
                                 } label: {
-                                    Label(
-                                        showAssetBalanceChart ? "Hide chart" : "Show chart",
-                                        systemImage: showAssetBalanceChart ? "chart.xyaxis.line" : "chart.line.uptrend.xyaxis"
-                                    )
+                                    Label("Select Operations", systemImage: "checkmark.circle")
                                 }
-                            }
-                            
-                            if !(asset.operations ?? []).isEmpty {
-                                Section {
-                                    Menu("By Category") {
-                                        ForEach(categories) { category in
-                                            Button(category.name) {
-                                                withAnimation {
-                                                    filterCategory = category
-                                                }
-                                            }
-                                        }
-                                        
-                                        Button("Clear Filter") {
-                                            withAnimation {
-                                                filterCategory = nil
-                                            }
-                                        }
+
+                                Picker("By Category", selection: $filterCategory.animation()) {
+                                    Text("All").tag(CategoryOperation?.none)
+                                    ForEach(categoriesInUse) { category in
+                                        Text(category.name).tag(CategoryOperation?.some(category))
                                     }
-                                } header: {
-                                    Text("Filters")
                                 }
+                                .pickerStyle(.menu)
                             }
-                        } label: {
-                            VersionedLabel(title: "Menu", newSystemImage: "ellipsis", oldSystemImage: "ellipsis.circle")
                         }
+                    } label: {
+                        VersionedLabel(title: "Menu", newSystemImage: "ellipsis", oldSystemImage: "ellipsis.circle")
                     }
                 }
             }
-            // After .toolbar, so the toolbar's EditButton reads and toggles this binding.
-            .environment(\.editMode, $isEditMode)
-            .sheet(item: $activeSheet) { sheet in
-                switch sheet {
-                    case .editAsset:
-                        EditAssetView(asset: asset)
-                    case .updateValue:
-                        UpdateAssetValueView(asset: asset)
-                    case .createGoal:
-                        EditGoalView(asset: asset)
-                    case .editGoal(let goal):
-                        EditGoalView(goal: goal, asset: asset)
-                    case .createOperation:
-                        if let category = categories.first {
-                            EditAssetOperationView(asset: asset, category: category)
-                        }
-                    case .editOperation(let operation):
-                        if let category = categories.first {
-                            EditAssetOperationView(operation: operation, asset: asset, category: category)
-                        }
-                    case .viewGoal:
-                        GoalListView()
-                    case .viewCategories:
-                        CategoryOperationView()
-                    case .swapAssetOperation:
-                        if assets.count > 1, let assetTo = assets.filter({ asset in
-                            asset != self.asset
-                        }).first {
-                            AssetAmountSwapView(assetFrom: asset, assetTo: assetTo)
-                        }
+        }
+        // After .toolbar, so the toolbar's EditButton reads and toggles this binding.
+        .environment(\.editMode, $isEditMode)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+                case .editAsset:
+                    EditAssetView(asset: asset)
+                case .updateValue:
+                    UpdateAssetValueView(asset: asset)
+                case .createGoal:
+                    EditGoalView(asset: asset)
+                case .editGoal(let goal):
+                    EditGoalView(goal: goal, asset: asset)
+                case .createOperation:
+                    if let category = categories.first {
+                        EditAssetOperationView(asset: asset, category: category)
+                    }
+                case .editOperation(let operation):
+                    if let category = categories.first {
+                        EditAssetOperationView(operation: operation, asset: asset, category: category)
+                    }
+                case .viewCategories:
+                    CategoryOperationView()
+                case .swapAssetOperation:
+                    if assets.count > 1, let assetTo = assets.filter({ asset in
+                        asset != self.asset
+                    }).first {
+                        AssetAmountSwapView(assetFrom: asset, assetTo: assetTo)
+                    }
+            }
+        }
+        .sheet(isPresented: $showingBulkCategorySheet) {
+            NavigationStack {
+                List(categories) { category in
+                    Button {
+                        reassignCategory(category)
+                    } label: {
+                        Label(category.name, systemImage: "tag")
+                            .foregroundStyle(.primary)
+                    }
+                }
+                .navigationTitle("Change Category")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showingBulkCategorySheet = false }
+                    }
                 }
             }
-            .sheet(isPresented: $showingBulkCategorySheet) {
-                NavigationStack {
-                    List(categories) { category in
-                        Button {
-                            reassignCategory(category)
-                        } label: {
-                            Label(category.name, systemImage: "tag")
-                                .foregroundStyle(.primary)
-                        }
-                    }
-                    .navigationTitle("Change Category")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { showingBulkCategorySheet = false }
-                        }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showingBulkAssetSheet) {
+            NavigationStack {
+                List(assets.filter { $0 != asset }) { target in
+                    Button {
+                        reassignAsset(target)
+                    } label: {
+                        Label(target.name, systemImage: "building.columns")
+                            .foregroundStyle(.primary)
                     }
                 }
-                .presentationDetents([.medium, .large])
+                .navigationTitle("Change Asset")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showingBulkAssetSheet = false }
+                    }
+                }
             }
-            .sheet(isPresented: $showingBulkAssetSheet) {
-                NavigationStack {
-                    List(assets.filter { $0 != asset }) { target in
-                        Button {
-                            reassignAsset(target)
-                        } label: {
-                            Label(target.name, systemImage: "building.columns")
-                                .foregroundStyle(.primary)
-                        }
-                    }
-                    .navigationTitle("Change Asset")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { showingBulkAssetSheet = false }
-                        }
-                    }
-                }
-                .presentationDetents([.medium, .large])
-            }
-            .confirmationDialog("Delete Operations", isPresented: $showingBulkDeleteAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Delete", role: .destructive) {
-                    deleteSelectedOperations()
-                }
+            .presentationDetents([.medium, .large])
+        }
+        .confirmationDialog("Delete Operations", isPresented: $showingBulkDeleteAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Delete", role: .destructive) {
+                deleteSelectedOperations()
             }
         }
     }

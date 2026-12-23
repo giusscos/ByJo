@@ -30,6 +30,7 @@ struct PaywallView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("currencyCode") private var currencyCode: CurrencyCode = .usd
     @State private var selectedPlanID: String = ""
 
     var body: some View {
@@ -82,26 +83,28 @@ struct PaywallView: View {
                 if selectedPlanID.isEmpty { selectedPlanID = store.yearlyProductId }
             }
             .onChange(of: store.isPro) { _, isPro in
-                if isPro && dismissOnUnlock { dismiss() }
+                // Unlocked from elsewhere: another device, Ask to Buy, a late entitlement.
+                if isPro { closeIfNeeded() }
             }
         }
     }
 
+    private func closeIfNeeded() {
+        if dismissOnUnlock { dismiss() }
+    }
+
     private var purchaseBar: some View {
         VStack(spacing: 12) {
-            PlanPurchaseButton(store: store, selectedID: selectedPlanID)
-            PaywallLegalFooter(store: store)
+            PlanPurchaseButton(store: store, selectedID: selectedPlanID, onPurchased: closeIfNeeded)
+            PaywallLegalFooter(store: store, onRestored: closeIfNeeded)
         }
     }
 
     private var header: some View {
         VStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 40, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 80, height: 80)
-                .background(Color.accentColor.opacity(0.12), in: Circle())
-                .accessibilityHidden(true)
+            illustration
+                .frame(maxWidth: 440)
+                .padding(.bottom, 6)
 
             Text(headline)
                 .font(.title2.bold())
@@ -114,6 +117,26 @@ struct PaywallView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The feature that brought the user here, moving. The rest keep a plain icon.
+    @ViewBuilder
+    private var illustration: some View {
+        switch context {
+        case .upgrade, .assetLimit:
+            NetWorthScene(currencyCode: currencyCode)
+        case .charts:
+            ChartScene(currencyCode: currencyCode, showsSpending: false)
+        case .recurring:
+            RecurringScene(currencyCode: currencyCode, rowCount: 2)
+        case .goals, .importExport, .customizeHome:
+            Image(systemName: icon)
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 80, height: 80)
+                .background(Color.accentColor.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+        }
     }
 
     private var icon: String {
@@ -149,7 +172,7 @@ struct PaywallView: View {
         case .goals:
             "Give any asset a target and a date, and watch your progress."
         case .recurring:
-            "Schedule bills and income, and get a reminder before each one."
+            "Schedule bills and income, with a reminder when each one is due."
         case .importExport:
             "Bring your data in from a spreadsheet, or take it with you anytime."
         case .charts:

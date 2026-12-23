@@ -27,10 +27,6 @@ struct AssetListView: View {
     enum AssetSheetType: Identifiable {
         case createAsset
         case editAsset(Asset)
-        case createGoal
-        case editGoal(Goal)
-        case viewCategories
-        case swapAssetOperation
         
         var id: String {
             switch self {
@@ -38,14 +34,6 @@ struct AssetListView: View {
                     return "createAsset"
                 case .editAsset(let asset):
                     return "editAsset-\(asset.id)"
-                case .createGoal:
-                    return "createGoal"
-                case .editGoal(let goal):
-                    return "editGoal-\(goal.id)"
-                case .viewCategories:
-                    return "viewCategories"
-                case .swapAssetOperation:
-                    return "swapAssetOperation"
             }
         }
     }
@@ -53,10 +41,7 @@ struct AssetListView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    @AppStorage("compactNumber") var compactNumber: Bool = true
-    
     @Query var assets: [Asset]
-    @Query var goals: [Goal]
     
     @State private var isEditMode: EditMode = .inactive
     
@@ -88,6 +73,12 @@ struct AssetListView: View {
         return sortedAssets
     }
     
+    /// Only the types in use: a filter that finds nothing is no use.
+    private var typesInUse: [AssetType] {
+        let types = Set(assets.map(\.type))
+        return AssetType.allCases.filter(types.contains)
+    }
+
     /// Single asset shown in the detail column on regular width.
     private var detailAsset: Asset? {
         guard isEditMode == .inactive, selectedAssets.count == 1 else { return nil }
@@ -103,8 +94,10 @@ struct AssetListView: View {
                     .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 440)
             } detail: {
                 if let asset = detailAsset {
-                    AssetDetailView(asset: asset)
-                        .id(asset.id)
+                    NavigationStack {
+                        AssetDetailView(asset: asset)
+                    }
+                    .id(asset.id)
                 } else {
                     ContentUnavailableView("Select an asset", systemImage: "building.columns", description: Text("Pick an asset to see its balance and operations."))
                 }
@@ -140,27 +133,19 @@ struct AssetListView: View {
 
     private var assetList: some View {
         List(selection: $selectedAssets) {
-            if filteredAndSortedAssets.isEmpty {
-                VStack {
-                    Text("No assets found 😕")
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    
-                    Text("Start adding assets")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                    
-                    Button {
-                        activeSheet = .createAsset
-                    } label: {
-                        Text("Add asset")
-                            .font(.headline)
-                    }
-                    .tint(.accent)
-                    .buttonBorderShape(.capsule)
-                    .buttonStyle(.bordered)
+            if let selectedType {
+                ActiveFiltersRow(names: [selectedType.displayName]) { self.selectedType = nil }
+            }
+
+            if assets.isEmpty {
+                EmptyStateView(
+                    icon: "building.columns.fill",
+                    title: "Add your first asset",
+                    message: "Track a bank account, savings, investments, or anything of value.",
+                    actionTitle: "Add asset"
+                ) {
+                    activeSheet = .createAsset
                 }
-                .frame(maxWidth: .infinity)
             } else {
                 Section {
                     ForEach(filteredAndSortedAssets) { asset in
@@ -205,8 +190,8 @@ struct AssetListView: View {
                 }
             }
             
-            ToolbarItem(placement: .topBarTrailing) {
-                if isEditMode == .active {
+            if isEditMode == .active {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive) {
                         showingBulkDeleteAlert = true
                     } label: {
@@ -214,104 +199,22 @@ struct AssetListView: View {
                     }
                     .tint(.red)
                     .disabled(selectedAssets.isEmpty)
-                } else {
+                }
+            } else if assets.count > 1 {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Section {
-                            Button {
-                                withAnimation {
-                                    compactNumber.toggle()
-                                }
-                            } label: {
-                                Label(compactNumber ? "Long amount" : "Short amount", systemImage: compactNumber ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
-                            }
-                        }
-                        
-                        Section {
-                            Button {
-                                activeSheet = .swapAssetOperation
-                            } label: {
-                                Label("Swap", systemImage: "arrow.up.arrow.down")
-                            }
-                            .disabled(assets.count < 2)
-                        }
-                        
-                        Section {
-                            Button {
-                                activeSheet = .createGoal
-                            } label: {
-                                Label("Add goal", systemImage: "plus")
-                            }
-                            .disabled(assets.isEmpty)
-                            
-                            NavigationLink {
-                                GoalListView()
-                            } label: {
-                                Label("Goals", systemImage: "list.bullet")
-                            }
-                            .disabled(goals.isEmpty)
-                        }
-                    
-                        Section {
-                            Button {
-                                activeSheet = .viewCategories
-                            } label: {
-                                Label("Categories", systemImage: "list.bullet")
-                            }
-                        }
-                        
-                        if !assets.isEmpty {
-                            Section("Filters") {
-                                Menu("By Type") {
-                                    ForEach(AssetType.allCases, id: \.self) { type in
-                                        Button {
-                                            withAnimation {
-                                                if type != selectedType {
-                                                    selectedType = type
-                                                } else {
-                                                    selectedType = nil
-                                                }
-                                            }
-                                        } label: {
-                                            HStack {
-                                                Text(type.displayName)
-
-                                                if type == selectedType {
-                                                    Image(systemName: "checkmark")
-                                                }
-                                            }
-                                        }
-                                    }
+                        sortMenu
+                        Section("Filters") {
+                            Picker("By Type", selection: $selectedType.animation()) {
+                                Text("All").tag(AssetType?.none)
+                                ForEach(typesInUse, id: \.self) { type in
+                                    Label(type.displayName, systemImage: type.icon).tag(AssetType?.some(type))
                                 }
                             }
-                            
-                            Section("Sorters") {
-                                Menu("Sort By") {
-                                    ForEach(AssetSortOrder.allCases, id: \.self) { sort in
-                                        Button {
-                                            withAnimation {
-                                                if sortOrder == sort {
-                                                    isAscending.toggle()
-                                                } else {
-                                                    sortOrder = sort
-                                                    isAscending = true
-                                                }
-                                            }
-                                        } label: {
-                                            HStack {
-                                                Text(sort.displayName)
-                                                
-                                                if sortOrder == sort {
-                                                    Image(systemName: isAscending ? "arrow.up" : "arrow.down")
-                                                        .accessibilityLabel(Text(isAscending ? "Ascending" : "Descending"))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            .pickerStyle(.menu)
                         }
                     } label: {
-                        VersionedLabel(title: "Menu", newSystemImage: "ellipsis", oldSystemImage: "ellipsis.circle")
+                        FilterMenuLabel(isActive: selectedType != nil)
                     }
                 }
             }
@@ -323,20 +226,6 @@ struct AssetListView: View {
                     EditAssetView()
                 case .editAsset(let asset):
                     EditAssetView(asset: asset)
-                case .createGoal:
-                    if let asset = assets.first {
-                        EditGoalView(asset: asset)
-                    }
-                case .editGoal(let goal):
-                    if let asset = goal.asset {
-                        EditGoalView(goal: goal, asset: asset)
-                    }
-                case .viewCategories:
-                    CategoryOperationView()
-                case .swapAssetOperation:
-                    if assets.count > 1, let assetFrom = assets.first, let assetTo = assets.last {
-                        AssetAmountSwapView(assetFrom: assetFrom, assetTo: assetTo)
-                    }
             }
         }
         .confirmationDialog("Delete Assets", isPresented: $showingBulkDeleteAlert) {
@@ -348,9 +237,35 @@ struct AssetListView: View {
         // Drop deleted assets so the detail column never shows a removed record.
         .onChange(of: assets) { _, new in
             selectedAssets.formIntersection(new)
+            if let selectedType, !new.contains(where: { $0.type == selectedType }) { self.selectedType = nil }
         }
     }
     
+    /// Choosing the same order again turns it around.
+    private var sortMenu: some View {
+        Section("Sort By") {
+            ForEach(AssetSortOrder.allCases, id: \.self) { sort in
+                Button {
+                    withAnimation {
+                        if sortOrder == sort {
+                            isAscending.toggle()
+                        } else {
+                            sortOrder = sort
+                            isAscending = true
+                        }
+                    }
+                } label: {
+                    if sortOrder == sort {
+                        Label(sort.displayName, systemImage: isAscending ? "arrow.up" : "arrow.down")
+                    } else {
+                        Text(sort.displayName)
+                    }
+                }
+                .accessibilityValue(Text(sortOrder == sort ? (isAscending ? "Ascending" : "Descending") : ""))
+            }
+        }
+    }
+
     private func deleteSelectedAssets() {
         for asset in selectedAssets {
             modelContext.delete(asset)

@@ -35,33 +35,36 @@ struct RecurringOperationListView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(filteredOperations) { item in
-                    Section {
-                        ForEach(item.operations) { operation in
-                            NavigationLink {
-                                OperationDetailView(operation: operation)
+        List {
+            ForEach(filteredOperations) { item in
+                Section {
+                    ForEach(item.operations) { operation in
+                        NavigationLink {
+                            OperationDetailView(operation: operation)
+                        } label: {
+                            OperationRow(operation: operation)
+                        }
+                        .tag(operation)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                deleteOperation(operation: operation)
                             } label: {
-                                OperationRow(operation: operation)
-                            }
-                            .tag(operation)
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    deleteOperation(operation: operation)
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
+                                Label("Delete", systemImage: "trash")
                             }
                         }
-                    } header: {
-                        Text(item.date.formatted(.dateTime.day().month().year()))
-                            .headerProminence(.increased)
                     }
+                } header: {
+                    Text(item.date.formatted(.dateTime.day().month().year()))
+                        .headerProminence(.increased)
                 }
             }
-            .navigationTitle("Recurring Operations")
         }
+        .overlay {
+            if filteredOperations.isEmpty {
+                ContentUnavailableView("No recurring operations yet", systemImage: "repeat", description: Text("Schedule bills and income, with a reminder when each one is due."))
+            }
+        }
+        .navigationTitle("Recurring Operations")
     }
     
     private func deleteOperation(operation: AssetOperation) {

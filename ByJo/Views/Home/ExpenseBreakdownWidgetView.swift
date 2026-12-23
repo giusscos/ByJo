@@ -3,33 +3,21 @@
 //  ByJo
 //
 
-import Charts
 import SwiftData
 import SwiftUI
 
-private struct CategorySlice: Identifiable {
-    let id = UUID()
-    let label: String
-    let value: Double
-    let amount: Decimal
-    let color: Color
-}
-
 struct ExpenseBreakdownWidgetView: View {
-    @AppStorage("currencyCode") var currencyCode: CurrencyCode = .usd
-    @AppStorage("compactNumber") var compactNumber: Bool = true
-
     @Query var assets: [Asset]
 
     @State private var selectedRange: DateRangeOption = .month
 
     private let rangeOptions: [DateRangeOption] = [.month, .threeMonths, .sixMonths, .year, .all]
-    private let palette: [Color] = [.red, .orange, .pink, .purple, .indigo, .blue, .green, .cyan]
+    private let palette: [Color] = [.red, .orange, .indigo, .cyan, .pink, .green, .blue, .purple]
 
-    private var slices: [CategorySlice] {
+    private var slices: [DonutSlice] {
         let range = selectedRange.dateRange
         let expenses = assets.flatMap { $0.operations ?? [] }
-            .filter { $0.amount < 0 && $0.date >= range.startDate && $0.date <= range.endDate }
+            .filter { $0.amount < 0 && $0.date >= range.startDate && $0.date <= range.endDate && $0.isCashFlow }
 
         guard !expenses.isEmpty else { return [] }
 
@@ -43,21 +31,24 @@ struct ExpenseBreakdownWidgetView: View {
         let total = byCategory.values.reduce(0.0) { $0 + abs(NSDecimalNumber(decimal: $1.total).doubleValue) }
         guard total > 0 else { return [] }
 
+        // Sorted before the colors are given out, so a category keeps its color between redraws.
         return byCategory.values
+            .sorted { ($0.total, $0.label) < ($1.total, $1.label) }
             .enumerated()
             .map { index, entry in
                 let value = abs(NSDecimalNumber(decimal: entry.total).doubleValue)
-                return CategorySlice(
+                return DonutSlice(
+                    id: entry.label,
                     label: entry.label,
-                    value: value / total * 100,
-                    amount: abs(entry.total),
+                    percent: value / total * 100,
+                    amount: value,
                     color: palette[index % palette.count]
                 )
             }
-            .sorted { $0.value > $1.value }
     }
 
     var body: some View {
+        let slices = slices
         if !slices.isEmpty {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
@@ -77,47 +68,8 @@ struct ExpenseBreakdownWidgetView: View {
                         .pickerStyle(.menu)
                     }
 
-                    AdaptiveStack(spacing: 24) {
-                        Chart(slices) { slice in
-                            SectorMark(
-                                angle: .value("Value", slice.value),
-                                innerRadius: .ratio(0.55),
-                                angularInset: 2
-                            )
-                            .foregroundStyle(slice.color)
-                            .cornerRadius(4)
-                            .accessibilityLabel(Text(slice.label))
-                            .accessibilityValue(Text(slice.amount.accessibilityCurrency(currencyCode)))
-                        }
-                        .frame(width: 110, height: 110)
-                        .accessibilityLabel(Text("Expense Breakdown"))
-
-                        VStack(alignment: .leading, spacing: 10) {
-                            ForEach(slices.prefix(5)) { slice in
-                                HStack(spacing: 8) {
-                                    Circle()
-                                        .fill(slice.color)
-                                        .frame(width: 8, height: 8)
-
-                                    Text(slice.label)
-                                        .font(.caption)
-                                        .lineLimit(1)
-
-                                    Spacer()
-
-                                    Text(slice.amount, format: compactNumber
-                                         ? .currency(code: currencyCode.rawValue).notation(.compactName)
-                                         : .currency(code: currencyCode.rawValue))
-                                        .font(.caption)
-                                        .fontWeight(.semibold)
-                                        .foregroundStyle(.secondary)
-                                        .contentTransition(.numericText(value: compactNumber ? 0 : 1))
-                                }
-                            }
-                        }
-                        // The chart's marks already read each slice; the legend would repeat them.
-                        .accessibilityHidden(true)
-                    }
+                    DonutChartView(title: "Expense Breakdown", slices: slices, legend: .amount)
+                        .id(selectedRange)
                 }
                 .padding(.vertical, 8)
             }

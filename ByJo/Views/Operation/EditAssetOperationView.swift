@@ -39,6 +39,7 @@ struct EditAssetOperationView: View {
 
     @Environment(\.modelContext) var modelContext
     @Environment(\.dismiss) var dismiss
+    @State private var showDeleteConfirmation = false
     @Environment(Store.self) private var store
 
     @Query var assets: [Asset]
@@ -54,7 +55,8 @@ struct EditAssetOperationView: View {
 
     @State private var name: String = ""
     @State private var date: Date = .now
-    @State private var operationType: OperationType = .inflow
+    /// Most of what people log is spending.
+    @State private var operationType: OperationType = .outflow
     @State private var amountString: String = ""
     @State var asset: Asset?
     @State var category: CategoryOperation
@@ -81,8 +83,14 @@ struct EditAssetOperationView: View {
         return splitTotal == parsed
     }
 
+    /// The name is optional: an empty one becomes the category's name.
+    private var finalName: String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? category.name : trimmed
+    }
+
     private var canSave: Bool {
-        guard !name.isEmpty, !amountString.isEmpty else { return false }
+        guard parsedAmount != nil else { return false }
         if isSplit { return !splitRows.isEmpty && splitBalanced }
         return true
     }
@@ -115,62 +123,6 @@ struct EditAssetOperationView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Name", text: $name.animation(.snappy(duration: 0.22)))
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .name)
-                        .submitLabel(.next)
-                        .onSubmit {
-                            focusedField = .amount
-                        }
-
-                    DatePicker("Date", selection: $date)
-
-                    VStack(alignment: .leading) {
-                        Picker("Recurring", selection: frequencySelection) {
-                            ForEach(RecurrenceFrequency.allCases, id: \.self) { frequencyType in
-                                Text(frequencyType.displayName)
-                            }
-                        }
-                        .pickerStyle(.menu)
-
-                        if frequency != .single, let nextDate = frequency.nextPaymentDate(from: date) {
-                            Group {
-                                Text("Next occurrence: ")
-                                +
-                                Text(nextDate, format: .dateTime.day().month(.abbreviated).year(.twoDigits).hour().minute())
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .onAppear() {
-                                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { success, error in
-                                    if success {
-                                        print("All set!")
-                                    } else if let error {
-                                        print(error.localizedDescription)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if focusedField == .name && !nameSuggestions.isEmpty {
-                    Section("Suggestions") {
-                        ForEach(nameSuggestions.prefix(5), id: \.self) { suggestion in
-                            Button {
-                                withMotionAnimation(.snappy(duration: 0.25)) {
-                                    name = suggestion
-                                    focusedField = .amount
-                                }
-                            } label: {
-                                Text(suggestion)
-                                    .foregroundStyle(.primary)
-                            }
-                        }
-                    }
-                }
-
-                Section {
                     VStack(spacing: 6) {
                         ZStack {
                             TextField("0", text: $amountString)
@@ -180,9 +132,8 @@ struct EditAssetOperationView: View {
                                 .multilineTextAlignment(.center)
                                 .keyboardType(.decimalPad)
                                 .focused($focusedField, equals: .amount)
-                                .submitLabel(.next)
-                                .onSubmit {
-                                    focusedField = .note
+                                                                .onSubmit {
+                                    focusedField = .name
                                 }
 
                             if !amountString.isEmpty {
@@ -212,23 +163,10 @@ struct EditAssetOperationView: View {
 
                     AdaptiveStack(spacing: 8) {
                         Button {
-                            operationType = .inflow
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: operationType == .inflow ? "arrow.down.circle.fill" : "arrow.down.circle")
-                                Text(OperationType.inflow.displayName)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(operationType == .inflow ? Color.rise : .secondary)
-                        .accessibilityAddTraits(operationType == .inflow ? .isSelected : [])
-
-                        Button {
                             operationType = .outflow
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: operationType == .outflow ? "arrow.up.circle.fill" : "arrow.up.circle")
+                                Image(systemName: operationType == .outflow ? "arrow.down.circle.fill" : "arrow.down.circle")
                                 Text(OperationType.outflow.displayName)
                             }
                             .frame(maxWidth: .infinity)
@@ -236,9 +174,49 @@ struct EditAssetOperationView: View {
                         .buttonStyle(.bordered)
                         .tint(operationType == .outflow ? Color.fall : .secondary)
                         .accessibilityAddTraits(operationType == .outflow ? .isSelected : [])
+
+                        Button {
+                            operationType = .inflow
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: operationType == .inflow ? "arrow.up.circle.fill" : "arrow.up.circle")
+                                Text(OperationType.inflow.displayName)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(operationType == .inflow ? Color.rise : .secondary)
+                        .accessibilityAddTraits(operationType == .inflow ? .isSelected : [])
                     }
                 }
                 .listRowSeparator(.hidden)
+
+                Section {
+                    TextField("Name (optional)", text: $name.animation(.snappy(duration: 0.22)))
+                        .accessibilityLabel(Text("Name"))
+                        .autocorrectionDisabled()
+                        .focused($focusedField, equals: .name)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            focusedField = .none
+                        }
+                }
+
+                if focusedField == .name && !nameSuggestions.isEmpty {
+                    Section("Suggestions") {
+                        ForEach(nameSuggestions.prefix(5), id: \.self) { suggestion in
+                            Button {
+                                withMotionAnimation(.snappy(duration: 0.25)) {
+                                    name = suggestion
+                                    focusedField = .none
+                                }
+                            } label: {
+                                Text(suggestion)
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                }
 
                 Section {
                     Picker("Asset", selection: $asset) {
@@ -313,6 +291,38 @@ struct EditAssetOperationView: View {
                 }
 
                 Section {
+                    DatePicker("Date", selection: $date)
+
+                    VStack(alignment: .leading) {
+                        Picker("Recurring", selection: frequencySelection) {
+                            ForEach(RecurrenceFrequency.allCases, id: \.self) { frequencyType in
+                                Text(frequencyType.displayName)
+                            }
+                        }
+                        .pickerStyle(.menu)
+
+                        if frequency != .single, let nextDate = frequency.nextPaymentDate(from: date) {
+                            Group {
+                                Text("Next occurrence: ")
+                                +
+                                Text(nextDate, format: .dateTime.day().month(.abbreviated).year(.twoDigits).hour().minute())
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .onAppear() {
+                                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { success, error in
+                                    if success {
+                                        print("All set!")
+                                    } else if let error {
+                                        print(error.localizedDescription)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section {
                     TextField("Insert note", text: $note, axis: .vertical)
                         .autocorrectionDisabled()
                         .lineLimit(3...8)
@@ -328,6 +338,20 @@ struct EditAssetOperationView: View {
                         }
                 }
                 .listRowInsets(.init(top: 16, leading: 14, bottom: 16, trailing: 16))
+
+                if let operation {
+                    Section {
+                        Button(role: .destructive) {
+                            showDeleteConfirmation = true
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .confirmationDialog("Are you sure you want to delete?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) { deleteOperation(operation: operation) }
+                        }
+                    }
+                }
             }
             .motionAnimation(.snappy(duration: 0.28), value: focusedField == .name && !nameSuggestions.isEmpty)
             .motionAnimation(.snappy(duration: 0.22), value: nameSuggestions)
@@ -340,17 +364,11 @@ struct EditAssetOperationView: View {
             .sheet(isPresented: $showRecurringPaywall) {
                 PaywallView(store: store, context: .recurring)
             }
-            .navigationTitle(operation != nil ? "Edit operation" : "Create operation")
+            .navigationTitle(operation != nil ? "Edit operation" : "Add operation")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if let operation = operation {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button (role: .destructive) {
-                            deleteOperation(operation: operation)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        .tint(.red)
-                    }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -380,6 +398,7 @@ struct EditAssetOperationView: View {
                 }
             }
         }
+        .savesWhenClosed()
         .confirmationDialog("Update recurring operation", isPresented: $showUpdateScopeDialog) {
             Button("Update this occurrence only") {
                 if let op = operation {
@@ -401,16 +420,14 @@ struct EditAssetOperationView: View {
         }
         .onAppear {
             UITextField.appearance().clearButtonMode = .never
-            focusedField = .name
+            if operation == nil { focusedField = .amount }
 
             if let operation = operation {
                 name = operation.name
                 date = operation.date
                 amountString = NSDecimalNumber(decimal: abs(operation.amount)).stringValue
 
-                if operation.amount < 0 {
-                    operationType = .outflow
-                }
+                operationType = operation.amount < 0 ? .outflow : .inflow
 
                 note = operation.note
                 frequency = operation.frequency
@@ -474,7 +491,7 @@ struct EditAssetOperationView: View {
             if let seriesId = op.seriesId {
                 scheduleRecurringNotifications(
                     seriesId: seriesId,
-                    name: name,
+                    name: finalName,
                     amount: calculatedAmount,
                     startingFrom: date,
                     frequency: frequency,
@@ -488,7 +505,7 @@ struct EditAssetOperationView: View {
         let newSeriesId: UUID? = frequency != .single ? UUID() : nil
         let newOperation = AssetOperation(
             id: UUID(),
-            name: name,
+            name: finalName,
             date: date,
             amount: calculatedAmount,
             asset: asset,
@@ -504,7 +521,7 @@ struct EditAssetOperationView: View {
         if let seriesId = newSeriesId {
             scheduleRecurringNotifications(
                 seriesId: seriesId,
-                name: name,
+                name: finalName,
                 amount: calculatedAmount,
                 startingFrom: date,
                 frequency: frequency,
@@ -516,7 +533,7 @@ struct EditAssetOperationView: View {
     }
 
     private func applyChanges(to op: AssetOperation, amount: Decimal) {
-        op.name = name
+        op.name = finalName
         op.date = date
         op.frequency = frequency
         op.amount = amount
@@ -530,7 +547,7 @@ struct EditAssetOperationView: View {
         let calendar = Calendar.current
         let newTime = calendar.dateComponents([.hour, .minute, .second], from: date)
         for sibling in siblings {
-            sibling.name = name
+            sibling.name = finalName
             sibling.amount = amount
             sibling.note = note
             sibling.category = category
@@ -546,7 +563,7 @@ struct EditAssetOperationView: View {
         if let seriesId = op.seriesId {
             scheduleRecurringNotifications(
                 seriesId: seriesId,
-                name: name,
+                name: finalName,
                 amount: amount,
                 startingFrom: op.date,
                 frequency: frequency,

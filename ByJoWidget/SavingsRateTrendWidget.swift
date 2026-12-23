@@ -57,6 +57,8 @@ private func srtLabel(_ r: Double) -> String {
 private struct SRTChart: View {
     let points: [WSavingsRateTrendData.Point]
     var showAxes: Bool = false
+    /// The small widget only has room for one letter per month.
+    var narrowMonths: Bool = false
 
     var body: some View {
         Chart(points) { point in
@@ -78,7 +80,7 @@ private struct SRTChart: View {
         .chartYScale(domain: 0...100)
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).font(.caption2)
+                AxisValueLabel(format: .dateTime.month(narrowMonths ? .narrow : .abbreviated), centered: true).font(.caption2)
             }
         }
         .chartYAxis {
@@ -128,7 +130,7 @@ private struct SRTSmall: View {
                         .foregroundStyle(srtColor(latest.rate))
                 }
                 Text(srtLabel(latest.rate)).font(.caption).foregroundStyle(srtColor(latest.rate))
-                SRTChart(points: entry.data.points)
+                SRTChart(points: entry.data.points, narrowMonths: true)
                     .frame(maxHeight: .infinity)
             } else {
                 Spacer()

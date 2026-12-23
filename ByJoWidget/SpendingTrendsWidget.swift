@@ -50,23 +50,11 @@ struct SpendingTrendsWidget: Widget {
     }
 }
 
-private func stFmt(_ v: Double, currency: String, compact: Bool) -> String {
-    if compact {
-        let sym = NumberFormatter().then { $0.numberStyle = .currency; $0.currencyCode = currency }.currencySymbol ?? "$"
-        if abs(v) >= 1_000_000 { return sym + String(format: "%.1fM", v / 1_000_000) }
-        if abs(v) >= 1_000     { return sym + String(format: "%.1fK", v / 1_000) }
-    }
-    let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = currency; f.maximumFractionDigits = 0
-    return f.string(from: NSNumber(value: v)) ?? "\(v)"
-}
-
-private extension NumberFormatter {
-    func then(_ block: (NumberFormatter) -> Void) -> NumberFormatter { block(self); return self }
-}
-
 private struct STBarChart: View {
     let buckets: [WSpendingTrendsData.Bucket]
     var showAxes: Bool = false
+    /// The small widget only has room for one letter per month.
+    var narrowMonths: Bool = false
     var currencyCode: String = "USD"
 
     var body: some View {
@@ -80,7 +68,7 @@ private struct STBarChart: View {
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).font(.caption2)
+                AxisValueLabel(format: .dateTime.month(narrowMonths ? .narrow : .abbreviated), centered: true).font(.caption2)
             }
         }
         .chartYAxis {
@@ -88,7 +76,7 @@ private struct STBarChart: View {
                 AxisMarks { value in
                     AxisValueLabel {
                         if let d = value.as(Double.self) {
-                            Text(stFmt(d, currency: currencyCode, compact: true)).font(.caption2)
+                            Text(widgetAmount(d, currency: currencyCode, compact: true)).font(.caption2)
                         }
                     }
                     AxisGridLine().foregroundStyle(Color.secondary.opacity(0.15))
@@ -120,12 +108,12 @@ private struct STSmall: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             if hasData {
-                Text(stFmt(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                Text(widgetAmount(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                     .font(.title3.bold())
                     .fontDesign(.rounded)
                     .minimumScaleFactor(0.6).lineLimit(1)
                 Text("6 months").font(.caption2).foregroundStyle(.secondary)
-                STBarChart(buckets: entry.data.buckets)
+                STBarChart(buckets: entry.data.buckets, narrowMonths: true)
                     .frame(maxHeight: .infinity)
             } else {
                 Spacer()
@@ -148,7 +136,7 @@ private struct STMedium: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 if hasData {
-                    Text(stFmt(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                    Text(widgetAmount(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                         .font(.subheadline.weight(.semibold))
                 }
             }
@@ -184,12 +172,12 @@ private struct STLarge: View {
                 HStack(spacing: 24) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Total").font(.caption2).foregroundStyle(.secondary)
-                        Text(stFmt(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                        Text(widgetAmount(total, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                             .font(.title2.bold()).fontDesign(.rounded)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Avg / month").font(.caption2).foregroundStyle(.secondary)
-                        Text(stFmt(avg, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                        Text(widgetAmount(avg, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                             .font(.title2.bold()).fontDesign(.rounded)
                     }
                 }

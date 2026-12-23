@@ -9,12 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct EditAssetView: View {
-    enum FocusField: Hashable {
-        case name
-        case balance
-    }
-
-    @FocusState private var focusedField: FocusField?
+    @FocusState private var focusedField: AssetFormField?
 
     @Environment(\.modelContext) var modelContext
     @Environment(\.dismiss) var dismiss
@@ -31,13 +26,31 @@ struct EditAssetView: View {
 
     @State private var name: String = ""
     @State private var initialBalanceString: String = ""
-    @State private var statusInitialBalance: StatusBalance = .positive
+    @State private var isNegative = false
     @State private var type: AssetType = .bankAccount
+    @State private var showDeleteConfirmation = false
 
     private var parsedBalance: Decimal? {
         guard !initialBalanceString.isEmpty else { return nil }
         let normalized = initialBalanceString.normalizedAmountInput
         return Decimal(string: normalized)
+    }
+
+    /// An existing asset's operations come on top of this amount, so it isn't what it's worth today.
+    private var balanceTitle: LocalizedStringKey {
+        if asset != nil { return "Starting Balance" }
+        return type.isDebt && isNegative ? "Amount owed" : "Current Balance"
+    }
+
+    /// Picking a debt starts below zero; the plus/minus button still changes the sign.
+    private var typeSelection: Binding<AssetType> {
+        Binding(
+            get: { type },
+            set: { newType in
+                type = newType
+                isNegative = newType.isDebt
+            }
+        )
     }
 
     private var isAtFreeLimit: Bool {
@@ -59,107 +72,44 @@ struct EditAssetView: View {
 
     private var editor: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Name", text: $name)
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .name)
-                        .submitLabel(.next)
-                        .onSubmit {
-                            focusedField = .balance
-                        }
-                }
+            ScrollView {
+                VStack(spacing: 24) {
+                    AssetFormFields(
+                        type: typeSelection,
+                        balanceString: $initialBalanceString,
+                        name: $name,
+                        isNegative: isNegative,
+                        balanceTitle: balanceTitle,
+                        currencyCode: currencyCode,
+                        focusedField: $focusedField,
+                        onToggleSign: { isNegative.toggle() }
+                    )
 
-                Section {
-                    VStack(spacing: 6) {
-                        ZStack {
-                            TextField("0", text: $initialBalanceString)
-                                .scaledFont(size: 52, weight: .bold, design: .rounded, maxSize: 88)
-                                .minimumScaleFactor(0.5)
-                                .accessibilityLabel(Text("Balance"))
-                                .multilineTextAlignment(.center)
-                                .keyboardType(.decimalPad)
-                                .focused($focusedField, equals: .balance)
-                                .submitLabel(.done)
-                                .onSubmit {
-                                    focusedField = .none
-                                }
-
-                            if !initialBalanceString.isEmpty {
-                                HStack {
-                                    Spacer()
-                                    Button {
-                                        initialBalanceString = ""
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .accessibilityLabel(Text("Clear"))
-                                            .font(.callout)
-                                            .foregroundStyle(.tertiary)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-
-                        if let value = parsedBalance {
-                            Text((statusInitialBalance == .negative ? value * -1 : value).formatted(.currency(code: currencyCode.rawValue)))
-                                .font(.callout)
-                                .foregroundStyle(statusInitialBalance == .negative ? .red : .secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-
-                    AdaptiveStack(spacing: 8) {
-                        Button {
-                            statusInitialBalance = .positive
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: statusInitialBalance == .positive ? "plus.circle.fill" : "plus.circle")
-                                Text("Positive")
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(statusInitialBalance == .positive ? .green : .secondary)
-                        .accessibilityAddTraits(statusInitialBalance == .positive ? .isSelected : [])
-
-                        Button {
-                            statusInitialBalance = .negative
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: statusInitialBalance == .negative ? "minus.circle.fill" : "minus.circle")
-                                Text("Negative")
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(statusInitialBalance == .negative ? .red : .secondary)
-                        .accessibilityAddTraits(statusInitialBalance == .negative ? .isSelected : [])
-                    }
-                }
-                .listRowSeparator(.hidden)
-
-                Section {
-                    Picker("Asset type", selection: $type) {
-                        ForEach(AssetType.allCases, id: \.self) { value in
-                            Text(value.displayName)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                }
-            }
-            .navigationTitle(asset == nil ? "Create asset" : "Edit asset")
-            .toolbar {
-                if let asset = asset {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button (role: .destructive) {
-                            deleteAsset(asset: asset)
+                    if let asset {
+                        Button(role: .destructive) {
+                            showDeleteConfirmation = true
                         } label: {
                             Label("Delete", systemImage: "trash")
+                                .frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.large)
                         .tint(.red)
+                        .padding(.horizontal, 24)
+                        .confirmationDialog("Are you sure you want to delete?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+                            Button("Delete", role: .destructive) { deleteAsset(asset: asset) }
+                        }
                     }
+                }
+                .padding(.vertical, 16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(asset == nil ? "Add asset" : "Edit asset")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -169,14 +119,14 @@ struct EditAssetView: View {
                         } label: {
                             Label("Save", systemImage: "checkmark")
                         }
-                        .disabled(name.isEmpty || initialBalanceString.isEmpty)
+                        .disabled(parsedBalance == nil)
                     } else {
                         Button {
                             save()
                         } label: {
                             Label("Save", systemImage: "checkmark")
                         }
-                        .disabled(name.isEmpty || initialBalanceString.isEmpty)
+                        .disabled(parsedBalance == nil)
                     }
                 }
 
@@ -190,25 +140,26 @@ struct EditAssetView: View {
             }
             .onAppear() {
                 UITextField.appearance().clearButtonMode = .never
-                focusedField = .name
+                if asset == nil { focusedField = .balance }
 
                 if let asset = asset {
                     name = asset.name
                     initialBalanceString = NSDecimalNumber(decimal: abs(asset.initialBalance)).stringValue
-
-                    if asset.initialBalance < 0 {
-                        statusInitialBalance = .negative
-                    }
-
+                    isNegative = asset.initialBalance < 0
                     type = asset.type
                 }
             }
         }
+        .savesWhenClosed()
     }
 
     private func save() {
+        // The name is optional: an empty one becomes the type's name.
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = trimmed.isEmpty ? type.displayName : trimmed
+
         var balance = parsedBalance ?? .zero
-        if statusInitialBalance == .negative && balance > 0 {
+        if isNegative && balance > 0 {
             balance = balance * -1
         }
 

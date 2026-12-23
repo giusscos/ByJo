@@ -138,14 +138,13 @@ private struct AALarge: View {
                 Text("No assets yet").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 Spacer()
             } else {
-                Spacer()
-                
-                HStack { Spacer(); DonutChart(slices: entry.data.slices).frame(width: 120, height: 120); Spacer() }
-                Spacer()
-                
+                // Takes the room the list leaves, so nothing is pushed out of the widget.
+                DonutChart(slices: entry.data.slices)
+                    .frame(maxWidth: 140, maxHeight: 140)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Divider()
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(entry.data.slices) { s in
+                    ForEach(entry.data.slices.prefix(6)) { s in
                         HStack(spacing: 10) {
                             Circle().fill(allocColor(s.colorIndex)).frame(width: 8, height: 8)
                             Text(s.label).font(.subheadline).lineLimit(1)

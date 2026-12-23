@@ -12,28 +12,36 @@ struct OnboardingWelcomeStep: View {
     let onStart: () -> Void
 
     @State private var appeared = false
+    @State private var wealth = SampleWealth()
 
     private struct SampleRow: Identifiable {
-        let id = UUID()
+        let id: Int
         let name: LocalizedStringKey
         let icon: String
         let color: Color
-        let amount: Decimal
+        let amount: Int
     }
 
-    private let rows: [SampleRow] = [
-        SampleRow(name: "Savings", icon: "building.columns.fill", color: .blue, amount: 24_000),
-        SampleRow(name: "Investments", icon: "chart.line.uptrend.xyaxis", color: .green, amount: 30_500),
-        SampleRow(name: "Car loan", icon: "car.fill", color: .red, amount: -6_250)
-    ]
-
-    private var netWorth: Decimal { rows.reduce(0) { $0 + $1.amount } }
+    private var rows: [SampleRow] {
+        [
+            SampleRow(id: 0, name: "Savings", icon: "building.columns.fill", color: .blue, amount: wealth.savings),
+            SampleRow(id: 1, name: "Investments", icon: "chart.line.uptrend.xyaxis", color: .green, amount: wealth.investments),
+            SampleRow(id: 2, name: "Car loan", icon: "car.fill", color: .red, amount: wealth.loan)
+        ]
+    }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 32) {
+                Image(.appLogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 72, height: 72)
+                    .accessibilityHidden(true)
+                    .padding(.top, 40)
+                    .onboardingAppear(appeared, delay: 0)
+
                 previewCard
-                    .padding(.top, 48)
                     .onboardingAppear(appeared, delay: 0.05)
 
                 VStack(spacing: 12) {
@@ -75,10 +83,13 @@ struct OnboardingWelcomeStep: View {
                 Text("Net Worth")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                Text(netWorth, format: .currency(code: currencyCode.rawValue).precision(.fractionLength(0)))
-                    .scaledFont(size: 40, weight: .bold, design: .rounded, maxSize: 72)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
+                AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: 10) {
+                    RollingAmount(amount: Double(wealth.netWorth), currencyCode: currencyCode)
+                        .scaledFont(size: 40, weight: .bold, design: .rounded, maxSize: 72)
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                    SampleChange(change: wealth.change, currencyCode: currencyCode)
+                }
             }
 
             VStack(alignment: .leading, spacing: 12) {
@@ -95,13 +106,14 @@ struct OnboardingWelcomeStep: View {
                                 .font(.subheadline.weight(.medium))
                         }
                         Spacer(minLength: 0)
-                        Text(row.amount, format: .currency(code: currencyCode.rawValue).precision(.fractionLength(0)))
+                        RollingAmount(amount: Double(row.amount), currencyCode: currencyCode)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(row.amount < 0 ? .red : .primary)
                     }
                 }
             }
         }
+        .moving($wealth)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 24))

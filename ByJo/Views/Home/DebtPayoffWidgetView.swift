@@ -6,10 +6,6 @@
 import SwiftData
 import SwiftUI
 
-private let debtAssetTypes: Set<AssetType> = [
-    .mortgage, .creditCardDebt, .personalLoan, .studentLoan, .autoLoan
-]
-
 private struct DebtInfo: Identifiable {
     let id: UUID
     let name: String
@@ -27,7 +23,7 @@ struct DebtPayoffWidgetView: View {
 
     private var debts: [DebtInfo] {
         assets
-            .filter { debtAssetTypes.contains($0.type) }
+            .filter { $0.type.isDebt }
             .compactMap { asset -> DebtInfo? in
                 let balance = asset.calculateCurrentBalance()
                 guard balance < 0 else { return nil }
@@ -52,8 +48,9 @@ struct DebtPayoffWidgetView: View {
                 let payoffDate: Date?
                 if monthlyPayment > 0 {
                     let absBalance = -balance
-                    let months = NSDecimalNumber(decimal: absBalance / monthlyPayment).intValue
-                    payoffDate = Calendar.current.date(byAdding: .month, value: max(months, 0), to: Date())
+                    // Not `intValue`: it reads a division that doesn't come out even as 0.
+                    let months = NSDecimalNumber(decimal: absBalance / monthlyPayment).doubleValue.rounded(.up)
+                    payoffDate = Calendar.current.date(byAdding: .month, value: Int(min(months, 12_000)), to: Date())
                 } else {
                     payoffDate = nil
                 }

@@ -35,7 +35,7 @@ struct CategoryWidgetView: View {
         return categories
             .filter { category in
                 let ops = category.assetOperations ?? []
-                return !ops.isEmpty && ops.contains { operation in
+                return !category.isValueUpdate && ops.contains { operation in
                     let date = operation.date
                     return calendar.component(.month, from: date) == currentMonth &&
                            calendar.component(.year, from: date) == currentYear

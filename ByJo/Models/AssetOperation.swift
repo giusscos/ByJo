@@ -50,6 +50,14 @@ final class AssetOperation {
     }
 }
 
+extension AssetOperation {
+    /// A change in what an asset is worth, not money earned or spent. Left out of income and spending figures.
+    var isValueUpdate: Bool { category?.isValueUpdate ?? false }
+
+    /// Money earned or spent. Swaps only move money between the user's own assets.
+    var isCashFlow: Bool { swapId == nil && !isValueUpdate }
+}
+
 struct OperationByDate: Identifiable {
     var date: Date
     var operations: [AssetOperation]
@@ -176,6 +184,7 @@ enum DateRangeOption: Identifiable, Hashable {
         }
     }
 
+    /// The current calendar period, through the last second of its last day.
     var dateRange: (startDate: Date, endDate: Date) {
         let calendar = Calendar.current
         let now = Date()
@@ -183,27 +192,27 @@ enum DateRangeOption: Identifiable, Hashable {
         switch self {
         case .week:
             let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now))!
-            let endOfWeek = calendar.date(byAdding: .day, value: 6, to: startOfWeek)!
+            let endOfWeek = calendar.date(byAdding: DateComponents(day: 7, second: -1), to: startOfWeek)!
             return (startOfWeek, endOfWeek)
 
         case .month:
             let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now))!
-            let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: startOfMonth)!
+            let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, second: -1), to: startOfMonth)!
             return (startOfMonth, endOfMonth)
 
         case .threeMonths:
             let startOfQuarter = calendar.date(from: DateComponents(year: calendar.component(.year, from: now), month: ((calendar.component(.month, from: now) - 1) / 3) * 3 + 1))!
-            let endOfQuarter = calendar.date(byAdding: DateComponents(month: 3, day: -1), to: startOfQuarter)!
+            let endOfQuarter = calendar.date(byAdding: DateComponents(month: 3, second: -1), to: startOfQuarter)!
             return (startOfQuarter, endOfQuarter)
 
         case .sixMonths:
             let startOfHalfYear = calendar.date(from: DateComponents(year: calendar.component(.year, from: now), month: ((calendar.component(.month, from: now) - 1) / 6) * 6 + 1))!
-            let endOfHalfYear = calendar.date(byAdding: DateComponents(month: 6, day: -1), to: startOfHalfYear)!
+            let endOfHalfYear = calendar.date(byAdding: DateComponents(month: 6, second: -1), to: startOfHalfYear)!
             return (startOfHalfYear, endOfHalfYear)
 
         case .year:
             let startOfYear = calendar.date(from: calendar.dateComponents([.year], from: now))!
-            let endOfYear = calendar.date(byAdding: DateComponents(year: 1, day: -1), to: startOfYear)!
+            let endOfYear = calendar.date(byAdding: DateComponents(year: 1, second: -1), to: startOfYear)!
             return (startOfYear, endOfYear)
 
         case .all:
@@ -233,33 +242,33 @@ enum DateRangeOption: Identifiable, Hashable {
         case .week:
             let startOfCurrentWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now))!
             let startOfPreviousWeek = calendar.date(byAdding: .day, value: -7, to: startOfCurrentWeek)!
-            let endOfPreviousWeek = calendar.date(byAdding: .day, value: 6, to: startOfPreviousWeek)!
+            let endOfPreviousWeek = calendar.date(byAdding: DateComponents(day: 7, second: -1), to: startOfPreviousWeek)!
             return (startOfPreviousWeek, endOfPreviousWeek)
 
         case .month:
             let startOfCurrentMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: now))!
             let startOfPreviousMonth = calendar.date(byAdding: .month, value: -1, to: startOfCurrentMonth)!
-            let endOfPreviousMonth = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: startOfPreviousMonth)!
+            let endOfPreviousMonth = calendar.date(byAdding: DateComponents(month: 1, second: -1), to: startOfPreviousMonth)!
             return (startOfPreviousMonth, endOfPreviousMonth)
 
         case .threeMonths:
             let currentQuarter = (calendar.component(.month, from: now) - 1) / 3
             let startOfCurrentQuarter = calendar.date(from: DateComponents(year: calendar.component(.year, from: now), month: currentQuarter * 3 + 1))!
             let startOfPreviousQuarter = calendar.date(byAdding: .month, value: -3, to: startOfCurrentQuarter)!
-            let endOfPreviousQuarter = calendar.date(byAdding: DateComponents(month: 3, day: -1), to: startOfPreviousQuarter)!
+            let endOfPreviousQuarter = calendar.date(byAdding: DateComponents(month: 3, second: -1), to: startOfPreviousQuarter)!
             return (startOfPreviousQuarter, endOfPreviousQuarter)
 
         case .sixMonths:
             let currentHalfYear = (calendar.component(.month, from: now) - 1) / 6
             let startOfCurrentHalfYear = calendar.date(from: DateComponents(year: calendar.component(.year, from: now), month: currentHalfYear * 6 + 1))!
             let startOfPreviousHalfYear = calendar.date(byAdding: .month, value: -6, to: startOfCurrentHalfYear)!
-            let endOfPreviousHalfYear = calendar.date(byAdding: DateComponents(month: 6, day: -1), to: startOfPreviousHalfYear)!
+            let endOfPreviousHalfYear = calendar.date(byAdding: DateComponents(month: 6, second: -1), to: startOfPreviousHalfYear)!
             return (startOfPreviousHalfYear, endOfPreviousHalfYear)
 
         case .year:
             let startOfCurrentYear = calendar.date(from: calendar.dateComponents([.year], from: now))!
             let startOfPreviousYear = calendar.date(byAdding: .year, value: -1, to: startOfCurrentYear)!
-            let endOfPreviousYear = calendar.date(byAdding: DateComponents(year: 1, day: -1), to: startOfPreviousYear)!
+            let endOfPreviousYear = calendar.date(byAdding: DateComponents(year: 1, second: -1), to: startOfPreviousYear)!
             return (startOfPreviousYear, endOfPreviousYear)
 
         case .all:

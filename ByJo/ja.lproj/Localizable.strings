@@ -136,7 +136,6 @@
 "Edit" = "編集";
 "Delete" = "削除";
 "Cancel" = "キャンセル";
-"Skip" = "スキップ";
 "Allow" = "許可";
 
 /* MARK: - Operation Detail */
@@ -548,7 +547,6 @@
 "Unlimited Assets" = "資産を無制限に";
 "Track every account, card, loan and investment. The free plan covers %lld." = "口座、カード、ローン、投資をすべて記録。無料プランは%lld件までです。";
 "Give any asset a target and a date, and watch your progress." = "資産に目標額と期日を設定して、進捗を確認できます。";
-"Schedule bills and income, with a reminder before each one." = "請求や収入を予定に入れ、それぞれの前にリマインドします。";
 "Home Screen Widgets" = "ホーム画面ウィジェット";
 "Net worth, spending and goals at a glance, without opening the app." = "アプリを開かずに、純資産、支出、目標をひと目で確認。";
 "Bring in a CSV or JSON file, and take your data with you anytime." = "CSVやJSONファイルを読み込み、データをいつでも持ち出せます。";
@@ -576,7 +574,6 @@
 "Export & Import with Pro" = "Proで書き出しと読み込み";
 "Your whole financial picture, private and in one place." = "お金の全体像を、プライベートにひとつの場所で。";
 "The free plan covers %lld assets. Pro adds as many as you need." = "無料プランは資産%lld件まで。Proなら必要なだけ追加できます。";
-"Schedule bills and income, and get a reminder before each one." = "請求や収入を予定に入れて、それぞれの前にリマインダーを受け取れます。";
 "Bring your data in from a spreadsheet, or take it with you anytime." = "表計算ファイルからデータを読み込んだり、いつでも持ち出したりできます。";
 "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro." = "無料プランは資産%lld件までです。既存の資産を選ぶか、ByJoを開いてProにアップグレードしてください。";
 "Savings" = "貯金";
@@ -613,3 +610,97 @@
 "Shown" = "表示";
 "Hidden" = "非表示";
 "Required" = "必須";
+
+/* MARK: - App Lock and past balances */
+"Face ID" = "Face ID";
+"Touch ID" = "Touch ID";
+"Optic ID" = "Optic ID";
+"Unlock ByJo to see your finances." = "ロックを解除して、お金の情報を表示します。";
+"Confirm it's you to change App Lock." = "アプリロックを変更するには、本人確認が必要です。";
+"ByJo is locked" = "ByJoはロックされています";
+"Unlock" = "ロックを解除";
+"Lock ByJo" = "ByJoをロック";
+"App Lock" = "アプリロック";
+"Set a passcode in the Settings app to use App Lock." = "アプリロックを使うには、「設定」アプリでパスコードを設定してください。";
+"Asks for %@ or your device passcode each time you open ByJo." = "ByJoを開くたびに%@またはデバイスのパスコードを求めます。";
+"Asks for your device passcode each time you open ByJo." = "ByJoを開くたびにデバイスのパスコードを求めます。";
+"Widgets keep showing your amounts on the Home Screen." = "ホーム画面のウィジェットには、引き続き金額が表示されます。";
+"Rate ByJo" = "ByJoを評価";
+"Import Past Balances…" = "過去の残高を読み込む…";
+"Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around." = "純資産の表計算ファイルを推移に変換します。1行に1つの日付、1列に1つの口座、またはその逆の形式に対応しています。";
+"Sample Past Balances" = "過去の残高のサンプル";
+"No dates found. The file needs a row or a column of dates." = "日付が見つかりません。日付が並んだ行または列が必要です。";
+"No balances found next to the dates." = "日付に対応する残高が見つかりません。";
+"Past Balances" = "過去の残高";
+"Assets with imported history: %lld" = "推移を読み込んだ資産：%lld件";
+"First date" = "最初の日付";
+"Last date" = "最後の日付";
+"Latest total" = "最新の合計";
+"The latest total adds up the columns you include. It should match your spreadsheet." = "最新の合計は、選んだ列を足したものです。元の表の合計と一致するか確認してください。";
+"Dates after today are left out." = "今日より後の日付は読み込まれません。";
+"Import into" = "読み込み先";
+"New asset" = "新しい資産";
+"ByJo already has data for this whole period, so nothing will be added." = "この期間のデータはすべてByJoにあるため、追加されるものはありません。";
+"Only balances older than this asset's data are added. Its current balance doesn't change." = "この資産のデータより古い残高だけが追加されます。現在の残高は変わりません。";
+"This looks like a total of other columns, so it's left out to avoid counting money twice." = "ほかの列の合計のようです。二重に数えないよう除外しています。";
+"Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings." = "Face ID、Touch ID、またはパスコードでお金の情報を守れます。ByJoの設定からオンにできます。";
+"Import Past Balances" = "過去の残高を読み込む";
+"Bring your net worth spreadsheet into ByJo and see your history from the first date." = "純資産の表計算ファイルをByJoに読み込んで、最初の日付からの推移を確認できます。";
+
+// Settings, quick actions and filters
+"Settings" = "設定";
+"Preferences" = "環境設定";
+"Short amounts" = "金額を短く表示";
+"Security" = "セキュリティ";
+"Data" = "データ";
+"About" = "このアプリについて";
+"Everything is unlocked. Thank you!" = "すべての機能を使えます。ありがとうございます！";
+"Manage Subscription" = "サブスクリプションを管理";
+"No purchases found" = "購入が見つかりません";
+"There is no active ByJo Pro plan on this Apple Account." = "このApple Accountには有効なByJo Proプランがありません。";
+"Amount owed" = "借入残高";
+"Starting Balance" = "開始残高";
+"More" = "その他";
+"Goal" = "目標";
+"Filter and Sort" = "フィルタと並べ替え";
+"Select Operations" = "取引を選択";
+"No operations yet" = "取引はまだありません";
+"By Asset" = "資産別";
+"By Category" = "カテゴリ別";
+"By Merchant" = "店舗別";
+"Splits balanced" = "分割の合計が一致しています";
+"Remaining: %@" = "残り: %@";
+"Select an asset" = "資産を選択";
+"Pick an asset to see its balance and operations." = "資産を選ぶと残高と取引が表示されます。";
+"Select an operation" = "取引を選択";
+"Pick an operation to see its details." = "取引を選ぶと詳細が表示されます。";
+/* Quick action: one short word, it sits under a small icon */
+"Move money" = "振替";
+
+/* MARK: - Feature tour */
+"Pay, and it's logged" = "支払えば、もう記録済み";
+"Never forget a bill" = "支払い忘れをなくす";
+"See where your money goes" = "お金の行き先が見える";
+"Your money at a glance" = "お金の状況をひと目で";
+"Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like." = "タッチ決済をすると、ByJoが店舗名と金額を記録できます。ショートカットでの設定は一度だけ、いつでも行えます。";
+"Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add." = "家賃、給与、サブスクの入力は一度だけ。期日になるとByJoがお知らせし、追加の準備もします。";
+"Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day." = "純資産の推移と支出の内訳を確認できます。グラフをタップまたはドラッグすると、どの日の値も見られます。";
+"Put your net worth, spending and goals on your Home Screen, and check them without opening the app." = "純資産、支出、目標をホーム画面に置いて、アプリを開かずに確認できます。";
+"Coffee shop" = "カフェ";
+"Groceries" = "食料品";
+"Rent" = "家賃";
+"Salary" = "給与";
+"Streaming" = "動画配信";
+"Example" = "例";
+"Schedule bills and income, with a reminder when each one is due." = "請求や収入を予定に入れ、期日にリマインドします。";
+
+/* MARK: - What's New 1.1.11 and review sheet */
+"Touch Your Charts" = "グラフに触れて確認";
+"Tap or drag a chart to see exact amounts and dates." = "グラフをタップまたはドラッグすると、正確な金額と日付を確認できます。";
+"Everything Within Reach" = "すべてが手の届くところに";
+"Add, transfer and set goals right under your net worth. The rest now lives in Settings." = "純資産のすぐ下から、追加、振替、目標の設定ができます。その他の項目は「設定」にまとまりました。";
+"Help others find ByJo" = "ByJoを広めるお手伝いを";
+"A short review makes a real difference." = "短いレビューが大きな力になります。";
+"Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide." = "こんにちは、Giuseppeです。ByJoは、広告もトラッキングもなしで、一人でデザインと開発をしています。小さなアプリはApp Storeで見つけてもらいにくく、率直なレビューがほかの方の判断に役立ちます。";
+"Write a Review" = "レビューを書く";
+"Not Now" = "今はしない";

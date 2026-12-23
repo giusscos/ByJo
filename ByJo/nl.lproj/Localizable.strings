@@ -136,7 +136,6 @@
 "Edit" = "Wijzig";
 "Delete" = "Verwijder";
 "Cancel" = "Annuleer";
-"Skip" = "Sla over";
 "Allow" = "Sta toe";
 
 /* MARK: - Operation Detail */
@@ -548,7 +547,6 @@
 "Unlimited Assets" = "Onbeperkt bezittingen";
 "Track every account, card, loan and investment. The free plan covers %lld." = "Houd elke rekening, kaart, lening en belegging bij. Het gratis abonnement omvat er %lld.";
 "Give any asset a target and a date, and watch your progress." = "Geef elke bezitting een doel en een datum, en volg je voortgang.";
-"Schedule bills and income, with a reminder before each one." = "Plan rekeningen en inkomsten in, met een herinnering vooraf.";
 "Home Screen Widgets" = "Widgets op het beginscherm";
 "Net worth, spending and goals at a glance, without opening the app." = "Nettovermogen, uitgaven en doelen in één oogopslag, zonder de app te openen.";
 "Bring in a CSV or JSON file, and take your data with you anytime." = "Importeer een CSV- of JSON-bestand en neem je gegevens altijd mee.";
@@ -576,7 +574,6 @@
 "Export & Import with Pro" = "Exporteren en importeren met Pro";
 "Your whole financial picture, private and in one place." = "Je hele financiële plaatje, privé en op één plek.";
 "The free plan covers %lld assets. Pro adds as many as you need." = "Het gratis abonnement omvat %lld bezittingen. Met Pro voeg je er zoveel toe als je wilt.";
-"Schedule bills and income, and get a reminder before each one." = "Plan rekeningen en inkomsten in en krijg vooraf een herinnering.";
 "Bring your data in from a spreadsheet, or take it with you anytime." = "Haal je gegevens uit een spreadsheet, of neem ze altijd mee.";
 "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro." = "Het gratis abonnement omvat %lld bezittingen. Kies een van je bezittingen, of open ByJo om naar Pro te gaan.";
 "Savings" = "Spaargeld";
@@ -613,3 +610,97 @@
 "Shown" = "Zichtbaar";
 "Hidden" = "Verborgen";
 "Required" = "Verplicht";
+
+/* MARK: - App Lock and past balances */
+"Face ID" = "Face ID";
+"Touch ID" = "Touch ID";
+"Optic ID" = "Optic ID";
+"Unlock ByJo to see your finances." = "Ontgrendel ByJo om je financiën te zien.";
+"Confirm it's you to change App Lock." = "Bevestig dat jij het bent om de appvergrendeling te wijzigen.";
+"ByJo is locked" = "ByJo is vergrendeld";
+"Unlock" = "Ontgrendel";
+"Lock ByJo" = "Vergrendel ByJo";
+"App Lock" = "Appvergrendeling";
+"Set a passcode in the Settings app to use App Lock." = "Stel een toegangscode in via de Instellingen-app om de appvergrendeling te gebruiken.";
+"Asks for %@ or your device passcode each time you open ByJo." = "Vraagt om %@ of je toegangscode telkens als je ByJo opent.";
+"Asks for your device passcode each time you open ByJo." = "Vraagt om je toegangscode telkens als je ByJo opent.";
+"Widgets keep showing your amounts on the Home Screen." = "Widgets blijven je bedragen op het beginscherm tonen.";
+"Rate ByJo" = "Beoordeel ByJo";
+"Import Past Balances…" = "Eerdere saldi importeren…";
+"Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around." = "Eerdere saldi maken van een spreadsheet met je nettovermogen een verloop: één rij per datum en één kolom per rekening, of andersom.";
+"Sample Past Balances" = "Voorbeeld van eerdere saldi";
+"No dates found. The file needs a row or a column of dates." = "Geen datums gevonden. Het bestand heeft een rij of kolom met datums nodig.";
+"No balances found next to the dates." = "Geen saldi gevonden naast de datums.";
+"Past Balances" = "Eerdere saldi";
+"Assets with imported history: %lld" = "Bezittingen met geïmporteerd verloop: %lld";
+"First date" = "Eerste datum";
+"Last date" = "Laatste datum";
+"Latest total" = "Laatste totaal";
+"The latest total adds up the columns you include. It should match your spreadsheet." = "Het laatste totaal telt de gekozen kolommen op. Het hoort gelijk te zijn aan je spreadsheet.";
+"Dates after today are left out." = "Datums na vandaag worden overgeslagen.";
+"Import into" = "Importeren in";
+"New asset" = "Nieuwe bezitting";
+"ByJo already has data for this whole period, so nothing will be added." = "ByJo heeft al gegevens voor deze hele periode, dus er wordt niets toegevoegd.";
+"Only balances older than this asset's data are added. Its current balance doesn't change." = "Alleen saldi van vóór de gegevens van deze bezitting worden toegevoegd. Het huidige saldo verandert niet.";
+"This looks like a total of other columns, so it's left out to avoid counting money twice." = "Dit lijkt een totaal van andere kolommen en wordt overgeslagen, zodat geld niet dubbel telt.";
+"Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings." = "Houd je financiën privé met Face ID, Touch ID of je toegangscode. Zet het aan in de instellingen van ByJo.";
+"Import Past Balances" = "Eerdere saldi importeren";
+"Bring your net worth spreadsheet into ByJo and see your history from the first date." = "Zet je spreadsheet met nettovermogen in ByJo en zie je verloop vanaf de eerste datum.";
+
+// Settings, quick actions and filters
+"Settings" = "Instellingen";
+"Preferences" = "Voorkeuren";
+"Short amounts" = "Korte bedragen";
+"Security" = "Beveiliging";
+"Data" = "Gegevens";
+"About" = "Over";
+"Everything is unlocked. Thank you!" = "Alles is ontgrendeld. Bedankt!";
+"Manage Subscription" = "Beheer abonnement";
+"No purchases found" = "Geen aankopen gevonden";
+"There is no active ByJo Pro plan on this Apple Account." = "Er is geen actief ByJo Pro-abonnement op dit Apple-account.";
+"Amount owed" = "Openstaand bedrag";
+"Starting Balance" = "Beginsaldo";
+"More" = "Meer";
+"Goal" = "Doel";
+"Filter and Sort" = "Filter en sorteer";
+"Select Operations" = "Selecteer transacties";
+"No operations yet" = "Nog geen transacties";
+"By Asset" = "Op bezitting";
+"By Category" = "Op categorie";
+"By Merchant" = "Op winkel";
+"Splits balanced" = "Verdeling klopt";
+"Remaining: %@" = "Resterend: %@";
+"Select an asset" = "Kies een bezitting";
+"Pick an asset to see its balance and operations." = "Kies een bezitting om het saldo en de transacties te zien.";
+"Select an operation" = "Kies een transactie";
+"Pick an operation to see its details." = "Kies een transactie om de details te zien.";
+/* Quick action: one short word, it sits under a small icon */
+"Move money" = "Overboeken";
+
+/* MARK: - Feature tour */
+"Pay, and it's logged" = "Betaald én vastgelegd";
+"Never forget a bill" = "Vergeet nooit meer een rekening";
+"See where your money goes" = "Zie waar je geld naartoe gaat";
+"Your money at a glance" = "Je geld in één oogopslag";
+"Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like." = "Betaal contactloos en ByJo kan de winkel en het bedrag vastleggen. Je stelt het één keer in via Opdrachten, wanneer je wilt.";
+"Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add." = "Voer huur, salaris en abonnementen één keer in. ByJo herinnert je eraan zodra iets moet worden betaald en zet het klaar om toe te voegen.";
+"Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day." = "Volg je nettovermogen door de tijd en zie waaraan je geld uitgeeft. Tik of sleep in een grafiek om elke dag te bekijken.";
+"Put your net worth, spending and goals on your Home Screen, and check them without opening the app." = "Zet je nettovermogen, uitgaven en doelen op je beginscherm en bekijk ze zonder de app te openen.";
+"Coffee shop" = "Koffiebar";
+"Groceries" = "Boodschappen";
+"Rent" = "Huur";
+"Salary" = "Salaris";
+"Streaming" = "Streaming";
+"Example" = "Voorbeeld";
+"Schedule bills and income, with a reminder when each one is due." = "Plan rekeningen en inkomsten in, met een herinnering op de vervaldag.";
+
+/* MARK: - What's New 1.1.11 and review sheet */
+"Touch Your Charts" = "Raak je grafieken aan";
+"Tap or drag a chart to see exact amounts and dates." = "Tik of sleep in een grafiek om exacte bedragen en datums te zien.";
+"Everything Within Reach" = "Alles binnen handbereik";
+"Add, transfer and set goals right under your net worth. The rest now lives in Settings." = "Voeg toe, boek over en stel doelen in, direct onder je nettovermogen. De rest staat nu in Instellingen.";
+"Help others find ByJo" = "Help anderen ByJo te vinden";
+"A short review makes a real difference." = "Een korte recensie maakt echt verschil.";
+"Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide." = "Hoi, ik ben Giuseppe. Ik ontwerp en bouw ByJo in mijn eentje, zonder advertenties en zonder tracking. Kleine apps zijn moeilijk te vinden in de App Store, en een eerlijke recensie helpt anderen kiezen.";
+"Write a Review" = "Schrijf een recensie";
+"Not Now" = "Niet nu";

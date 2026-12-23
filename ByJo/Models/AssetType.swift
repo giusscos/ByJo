@@ -64,6 +64,14 @@ enum AssetType: String, CaseIterable, Codable {
     case crowdfundingInvestment = "Crowdfunding Investment"
     case other = "Other"
 
+    /// Money owed: its balance is negative.
+    var isDebt: Bool {
+        switch self {
+        case .mortgage, .creditCardDebt, .personalLoan, .studentLoan, .autoLoan: true
+        default: false
+        }
+    }
+
     var displayName: String {
         NSLocalizedString(rawValue, comment: "")
     }

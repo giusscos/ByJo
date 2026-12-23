@@ -204,6 +204,7 @@ struct AssetAmountSwapView: View {
                 }
             }
         }
+        .savesWhenClosed()
     }
     
     @ViewBuilder

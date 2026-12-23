@@ -7,6 +7,8 @@ import SwiftData
 import UniformTypeIdentifiers
 
 struct ExportImportView: View {
+    var isPushed = false
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(Store.self) private var store
@@ -18,9 +20,14 @@ struct ExportImportView: View {
 
     @State private var csvExportURL: URL?
     @State private var jsonExportURL: URL?
-    @State private var showCSVPicker = false
-    @State private var showJSONPicker = false
+    private enum ImportKind {
+        case operations, balances, backup
+    }
+
+    @State private var showFilePicker = false
+    @State private var importKind: ImportKind = .operations
     @State private var csvImportState: CSVImportState?
+    @State private var balanceImport: BalanceImportState?
     @State private var pendingJSONImport: ByJoExport?
     @State private var showJSONConfirm = false
     @State private var errorMessage: String?
@@ -35,7 +42,7 @@ struct ExportImportView: View {
     }
 
     private var content: some View {
-        NavigationStack {
+        EmbeddableNavigationStack(isPushed: isPushed) {
             List {
                 exportSection
                 importSection
@@ -44,23 +51,28 @@ struct ExportImportView: View {
             .navigationTitle("Export & Import")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                if !isPushed {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
             .onAppear { prepareExportFiles() }
             .fileImporter(
-                isPresented: $showCSVPicker,
-                allowedContentTypes: [.commaSeparatedText],
-                onCompletion: handleCSVImport
-            )
-            .fileImporter(
-                isPresented: $showJSONPicker,
-                allowedContentTypes: [.json],
-                onCompletion: handleJSONImport
-            )
+                isPresented: $showFilePicker,
+                allowedContentTypes: importKind == .backup ? [.json] : [.commaSeparatedText, .tabSeparatedText]
+            ) { result in
+                switch importKind {
+                case .operations: handleCSVImport(result)
+                case .balances: handleBalancesImport(result)
+                case .backup: handleJSONImport(result)
+                }
+            }
             .sheet(item: $csvImportState) { state in
                 CSVImportMappingView(state: state)
+            }
+            .sheet(item: $balanceImport) { state in
+                BalanceImportView(state: state)
             }
             .sheet(isPresented: $showJSONConfirm) {
                 if let export = pendingJSONImport {
@@ -114,20 +126,29 @@ struct ExportImportView: View {
     private var importSection: some View {
         Section {
             Button {
-                showCSVPicker = true
+                pickFile(.operations)
             } label: {
                 Label("Import CSV…", systemImage: "tablecells.badge.ellipsis")
             }
 
             Button {
-                showJSONPicker = true
+                pickFile(.balances)
+            } label: {
+                Label("Import Past Balances…", systemImage: "chart.line.uptrend.xyaxis")
+            }
+
+            Button {
+                pickFile(.backup)
             } label: {
                 Label("Restore from JSON Backup…", systemImage: "arrow.down.doc")
             }
         } header: {
             Text("Import")
         } footer: {
-            Text("Imported data is added to your existing data. CSV lets you map columns from any spreadsheet.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Imported data is added to your existing data. CSV lets you map columns from any spreadsheet.")
+                Text("Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around.")
+            }
         }
     }
 
@@ -136,6 +157,11 @@ struct ExportImportView: View {
             if let url = Bundle.main.url(forResource: "sample_operations", withExtension: "csv") {
                 ShareLink(item: url, preview: SharePreview("sample_operations.csv")) {
                     Label("Sample CSV File", systemImage: "doc.text")
+                }
+            }
+            if let url = Bundle.main.url(forResource: "sample_balances", withExtension: "csv") {
+                ShareLink(item: url, preview: SharePreview("sample_balances.csv")) {
+                    Label("Sample Past Balances", systemImage: "chart.line.uptrend.xyaxis")
                 }
             }
             if let url = Bundle.main.url(forResource: "sample_backup", withExtension: "json") {
@@ -170,6 +196,39 @@ struct ExportImportView: View {
         }
     }
 
+    private func pickFile(_ kind: ImportKind) {
+        importKind = kind
+        showFilePicker = true
+    }
+
+    private func handleBalancesImport(_ result: Result<URL, Error>) {
+        switch result {
+        case .success(let url):
+            guard url.startAccessingSecurityScopedResource() else {
+                showImportError(String(localized: "Could not access the file."))
+                return
+            }
+            defer { url.stopAccessingSecurityScopedResource() }
+
+            guard let text = DataManager.readText(at: url) else {
+                showImportError(String(localized: "Could not read the file."))
+                return
+            }
+
+            do {
+                let table = try BalanceTable(rows: DataManager.parseRows(text))
+                balanceImport = BalanceImportState(filename: url.lastPathComponent, table: table)
+            } catch BalanceTable.ReadError.noDates {
+                showImportError(String(localized: "No dates found. The file needs a row or a column of dates."))
+            } catch {
+                showImportError(String(localized: "No balances found next to the dates."))
+            }
+
+        case .failure(let error):
+            showImportError(error.localizedDescription)
+        }
+    }
+
     private func handleCSVImport(_ result: Result<URL, Error>) {
         switch result {
         case .success(let url):
@@ -179,7 +238,7 @@ struct ExportImportView: View {
             }
             defer { url.stopAccessingSecurityScopedResource() }
 
-            guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+            guard let text = DataManager.readText(at: url) else {
                 showImportError("Could not read the file.")
                 return
             }

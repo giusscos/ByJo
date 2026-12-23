@@ -14,6 +14,8 @@ struct CategoryOperationView: View {
         case budget
     }
 
+    var isPushed = false
+
     @FocusState private var focusedField: FocusField?
 
     @AppStorage("currencyCode") var currencyCode: CurrencyCode = .usd
@@ -37,8 +39,22 @@ struct CategoryOperationView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        EmbeddableNavigationStack(isPushed: isPushed) {
             List(selection: $selectedCategories) {
+                if showInsert {
+                    Section {
+                        TextField("Name", text: $newCategoryName)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .focused($focusedField, equals: .name)
+                            .onSubmit {
+                                focusedField = .none
+                                addCategory()
+                            }
+                            .onAppear { focusedField = .name }
+                    }
+                }
+
                 Section {
                     ForEach(categories) { category in
                         if let editCategory = isEditCategory, editCategory === category {
@@ -102,37 +118,22 @@ struct CategoryOperationView: View {
                         }
                     }
                 }
-                .sectionActions {
-                    if showInsert {
-                        TextField("Name", text: $newCategoryName)
-                            .autocorrectionDisabled()
-                            .submitLabel(.done)
-                            .focused($focusedField, equals: .name)
-                            .onSubmit {
-                                focusedField = .none
-                                
-                                addCategory()
-                            }
-                            .onAppear() {
-                                focusedField = .name
-                            }
-                    }
-                    
-                    if !showInsert && isEditCategory == nil && isEditMode != .active {
-                        Button {
-                            handleInsert()
-                        } label: {
-                            Label("Add", systemImage: "plus")
-                        }
-                        .disabled(isEditMode == .active || showInsert)
-                    }
-                }
             }
             .navigationTitle("Categories")
             .toolbar {
                 if (!showInsert && isEditCategory == nil) && !categories.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         EditButton()
+                    }
+                }
+
+                if !showInsert && isEditCategory == nil && isEditMode != .active {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            handleInsert()
+                        } label: {
+                            Label("Add category", systemImage: "plus")
+                        }
                     }
                 }
                 

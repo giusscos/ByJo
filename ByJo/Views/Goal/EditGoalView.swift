@@ -200,6 +200,7 @@ struct EditGoalView: View {
                 }
             }
         }
+        .savesWhenClosed()
         .onAppear {
             UITextField.appearance().clearButtonMode = .never
             focusedField = .title

@@ -185,6 +185,7 @@ struct UpdateAssetValueView: View {
                 statusValue = balance < 0 ? .negative : .positive
             }
         }
+        .savesWhenClosed()
     }
 
     private func save() {
@@ -194,7 +195,7 @@ struct UpdateAssetValueView: View {
         }
 
         let valueUpdateName = String(localized: "Value update")
-        let category = findOrCreateValueUpdateCategory(named: valueUpdateName)
+        let category = DataManager.valueUpdateCategory(in: modelContext)
         modelContext.insert(AssetOperation(
             name: valueUpdateName,
             date: date,
@@ -204,19 +205,6 @@ struct UpdateAssetValueView: View {
             note: note
         ))
         dismiss()
-    }
-
-    private func findOrCreateValueUpdateCategory(named localizedName: String) -> CategoryOperation {
-        let englishName = "Value update"
-        let descriptor = FetchDescriptor<CategoryOperation>()
-        if let existing = (try? modelContext.fetch(descriptor))?.first(where: {
-            $0.name == englishName || $0.name == localizedName
-        }) {
-            return existing
-        }
-        let category = CategoryOperation(name: localizedName)
-        modelContext.insert(category)
-        return category
     }
 }
 

@@ -14,6 +14,9 @@ struct ByJoApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     init() {
+        #if DEBUG
+        DebugReset.resetTipsIfNeeded()
+        #endif
         try? Tips.configure([
             .displayFrequency(.immediate),
             .datastoreLocation(.applicationDefault)

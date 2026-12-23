@@ -136,7 +136,6 @@
 "Edit" = "編輯";
 "Delete" = "刪除";
 "Cancel" = "取消";
-"Skip" = "略過";
 "Allow" = "允許";
 
 /* MARK: - Operation Detail */
@@ -548,7 +547,6 @@
 "Unlimited Assets" = "無限資產";
 "Track every account, card, loan and investment. The free plan covers %lld." = "記錄每個帳戶、卡片、貸款和投資。免費方案最多 %lld 項。";
 "Give any asset a target and a date, and watch your progress." = "為任何資產設定目標金額和日期，隨時查看進度。";
-"Schedule bills and income, with a reminder before each one." = "安排帳單和收入，每筆到期前都會提醒。";
 "Home Screen Widgets" = "主畫面小工具";
 "Net worth, spending and goals at a glance, without opening the app." = "不必打開 App，一眼看到淨資產、支出和目標。";
 "Bring in a CSV or JSON file, and take your data with you anytime." = "匯入 CSV 或 JSON 檔案，隨時帶走你的資料。";
@@ -576,7 +574,6 @@
 "Export & Import with Pro" = "用 Pro 匯出與匯入";
 "Your whole financial picture, private and in one place." = "完整的財務全貌，私密又集中在一處。";
 "The free plan covers %lld assets. Pro adds as many as you need." = "免費方案最多 %lld 項資產，Pro 不限數量。";
-"Schedule bills and income, and get a reminder before each one." = "安排帳單和收入，每筆到期前都會收到提醒。";
 "Bring your data in from a spreadsheet, or take it with you anytime." = "從試算表匯入資料，或隨時帶走你的資料。";
 "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro." = "免費方案最多 %lld 項資產。請選擇現有資產，或打開 ByJo 升級到 Pro。";
 "Savings" = "存款";
@@ -613,3 +610,97 @@
 "Shown" = "顯示";
 "Hidden" = "隱藏";
 "Required" = "必填";
+
+/* MARK: - App Lock and past balances */
+"Face ID" = "Face ID";
+"Touch ID" = "Touch ID";
+"Optic ID" = "Optic ID";
+"Unlock ByJo to see your finances." = "解鎖 ByJo 以查看你的財務資訊。";
+"Confirm it's you to change App Lock." = "請驗證身分以更改 App 鎖定設定。";
+"ByJo is locked" = "ByJo 已鎖定";
+"Unlock" = "解鎖";
+"Lock ByJo" = "鎖定 ByJo";
+"App Lock" = "App 鎖";
+"Set a passcode in the Settings app to use App Lock." = "請先在「設定」App 中設定密碼，才能使用 App 鎖。";
+"Asks for %@ or your device passcode each time you open ByJo." = "每次打開 ByJo 時要求%@或裝置密碼。";
+"Asks for your device passcode each time you open ByJo." = "每次打開 ByJo 時要求裝置密碼。";
+"Widgets keep showing your amounts on the Home Screen." = "主畫面小工具仍會顯示你的金額。";
+"Rate ByJo" = "為 ByJo 評分";
+"Import Past Balances…" = "匯入過往餘額…";
+"Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around." = "過往餘額可將淨資產試算表變成走勢：每列一個日期、每欄一個帳戶，或者反過來。";
+"Sample Past Balances" = "過往餘額範例";
+"No dates found. The file needs a row or a column of dates." = "找不到日期。檔案需要有一列或一欄日期。";
+"No balances found next to the dates." = "日期旁找不到餘額。";
+"Past Balances" = "過往餘額";
+"Assets with imported history: %lld" = "已匯入走勢的資產：%lld";
+"First date" = "最早日期";
+"Last date" = "最晚日期";
+"Latest total" = "最新總額";
+"The latest total adds up the columns you include. It should match your spreadsheet." = "最新總額是所選各欄的總和，應與你的試算表一致。";
+"Dates after today are left out." = "今天之後的日期會略過。";
+"Import into" = "匯入到";
+"New asset" = "新資產";
+"ByJo already has data for this whole period, so nothing will be added." = "ByJo 已有這整段期間的資料，因此不會加入任何內容。";
+"Only balances older than this asset's data are added. Its current balance doesn't change." = "只會加入早於此資產現有資料的餘額，目前餘額不變。";
+"This looks like a total of other columns, so it's left out to avoid counting money twice." = "這一欄看起來是其他欄的總和，為避免重複計算已排除。";
+"Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings." = "用 Face ID、Touch ID 或密碼保護你的財務隱私。可在 ByJo 的設定中開啟。";
+"Import Past Balances" = "匯入過往餘額";
+"Bring your net worth spreadsheet into ByJo and see your history from the first date." = "把淨資產試算表帶進 ByJo，從最早的日期開始查看走勢。";
+
+// Settings, quick actions and filters
+"Settings" = "設定";
+"Preferences" = "偏好設定";
+"Short amounts" = "簡短金額";
+"Security" = "安全性";
+"Data" = "資料";
+"About" = "關於";
+"Everything is unlocked. Thank you!" = "所有功能都已解鎖。謝謝！";
+"Manage Subscription" = "管理訂閱";
+"No purchases found" = "找不到購買項目";
+"There is no active ByJo Pro plan on this Apple Account." = "此 Apple 帳號沒有有效的 ByJo Pro 方案。";
+"Amount owed" = "欠款金額";
+"Starting Balance" = "初始餘額";
+"More" = "更多";
+"Goal" = "目標";
+"Filter and Sort" = "篩選與排序";
+"Select Operations" = "選取交易";
+"No operations yet" = "尚無交易";
+"By Asset" = "依資產";
+"By Category" = "依類別";
+"By Merchant" = "依商家";
+"Splits balanced" = "拆分金額相符";
+"Remaining: %@" = "剩餘：%@";
+"Select an asset" = "選擇一項資產";
+"Pick an asset to see its balance and operations." = "選擇一項資產以查看餘額和交易。";
+"Select an operation" = "選擇一筆交易";
+"Pick an operation to see its details." = "選擇一筆交易以查看詳細資訊。";
+/* Quick action: one short word, it sits under a small icon */
+"Move money" = "轉帳";
+
+/* MARK: - Feature tour */
+"Pay, and it's logged" = "付款就自動記錄";
+"Never forget a bill" = "不再忘記帳單";
+"See where your money goes" = "看清錢花到哪裡";
+"Your money at a glance" = "財務狀況一目了然";
+"Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like." = "感應付款後，ByJo 可以記錄商家和金額。只要在「捷徑」中設定一次，隨時都可以。";
+"Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add." = "房租、薪水和訂閱只要輸入一次。到期時 ByJo 會提醒你，並準備好待加入的交易。";
+"Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day." = "查看淨資產的長期變化和支出去向。點一下或拖曳圖表即可查看任何一天。";
+"Put your net worth, spending and goals on your Home Screen, and check them without opening the app." = "把淨資產、支出和目標放到主畫面，不必打開 App 就能查看。";
+"Coffee shop" = "咖啡店";
+"Groceries" = "生活雜貨";
+"Rent" = "房租";
+"Salary" = "薪水";
+"Streaming" = "影音串流";
+"Example" = "範例";
+"Schedule bills and income, with a reminder when each one is due." = "安排帳單和收入，每筆到期時都會提醒。";
+
+/* MARK: - What's New 1.1.11 and review sheet */
+"Touch Your Charts" = "觸碰圖表";
+"Tap or drag a chart to see exact amounts and dates." = "點一下或拖移圖表，查看準確的金額和日期。";
+"Everything Within Reach" = "一切觸手可及";
+"Add, transfer and set goals right under your net worth. The rest now lives in Settings." = "在淨資產正下方即可新增、轉帳和設定目標，其餘功能現在都在「設定」中。";
+"Help others find ByJo" = "幫助更多人發現 ByJo";
+"A short review makes a real difference." = "一則簡短的評論就能帶來很大的幫助。";
+"Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide." = "你好，我是 Giuseppe。ByJo 由我獨自設計和開發，沒有廣告，也沒有追蹤。小型 App 在 App Store 上很難被發現，一則真實的評論能幫助其他人做決定。";
+"Write a Review" = "撰寫評論";
+"Not Now" = "以後再說";

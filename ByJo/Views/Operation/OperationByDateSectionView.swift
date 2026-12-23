@@ -18,6 +18,9 @@ struct OperationByDateSectionView: View {
     /// False when a split view shows the selected row's detail instead of pushing it.
     var linksToDetail: Bool = true
 
+    /// Sorted by name or amount: one list, with the date on each row.
+    var flatOperations: [AssetOperation]?
+
     @Query var allOperations: [AssetOperation]
     
     func linkedOperation(for operation: AssetOperation) -> AssetOperation? {
@@ -26,42 +29,48 @@ struct OperationByDateSectionView: View {
     }
     
     var body: some View {
-        ForEach(filteredAndSortedOperations) { item in
-            Section {
-                ForEach(item.operations) { operation in
-                    let linked = linkedOperation(for: operation)
-                    Group {
-                        if linksToDetail {
-                            NavigationLink {
-                                OperationDetailView(operation: operation, linkedOperation: linked)
-                            } label: {
-                                OperationRow(operation: operation)
-                            }
-                        } else {
-                            OperationRow(operation: operation)
-                        }
-                    }
-                    .tag(operation)
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
-                            deleteOperation(operation: operation, linkedOperation: linked)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                        
-                        Button {
-                            activeSheet = .edit(operation)
-                        } label: {
-                            Label("Edit", systemImage: "pencil")
-                        }
-                        .tint(.blue)
-                    }
+        if let flatOperations {
+            Section { rows(flatOperations) }
+        } else {
+            ForEach(filteredAndSortedOperations) { item in
+                Section {
+                    rows(item.operations)
+                } header: {
+                    Text(item.date.formatted(.dateTime.day().month().year()))
+                        .headerProminence(.increased)
                 }
-            } header: {
-                Text(item.date.formatted(.dateTime.day().month().year()))
-                    .headerProminence(.increased)
-            } footer: {
-                Text("\(item.operations.count) Operation\(item.operations.count != 1 ? "s" : "")")
+            }
+        }
+    }
+
+    private func rows(_ operations: [AssetOperation]) -> some View {
+        ForEach(operations) { operation in
+            let linked = linkedOperation(for: operation)
+            Group {
+                if linksToDetail {
+                    NavigationLink {
+                        OperationDetailView(operation: operation, linkedOperation: linked)
+                    } label: {
+                        OperationRow(operation: operation, showsDate: flatOperations != nil)
+                    }
+                } else {
+                    OperationRow(operation: operation, showsDate: flatOperations != nil)
+                }
+            }
+            .tag(operation)
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                    deleteOperation(operation: operation, linkedOperation: linked)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+
+                Button {
+                    activeSheet = .edit(operation)
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                .tint(.blue)
             }
         }
     }

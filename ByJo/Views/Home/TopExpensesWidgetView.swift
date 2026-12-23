@@ -17,7 +17,7 @@ struct TopExpensesWidgetView: View {
         let range = DateRangeOption.month.dateRange
         let filtered = assets
             .flatMap { $0.operations ?? [] }
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
         let sorted = filtered.sorted { (a: AssetOperation, b: AssetOperation) -> Bool in
             let absA: Decimal = a.amount < 0 ? -a.amount : a.amount
             let absB: Decimal = b.amount < 0 ? -b.amount : b.amount

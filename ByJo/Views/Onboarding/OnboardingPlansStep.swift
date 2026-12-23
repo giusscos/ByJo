@@ -10,12 +10,17 @@ import SwiftUI
 /// way to keep going on the free plan.
 struct OnboardingPlansStep: View {
     var store: Store
-    let onContinueFree: () -> Void
+    /// Closes onboarding, with Pro or on the free plan.
+    let onFinish: () -> Void
 
     @AppStorage("currencyCode") private var currencyCode: CurrencyCode = .usd
     @Query private var assets: [Asset]
     @State private var selectedPlanID = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Counts up from zero to the real net worth once. It's the user's own money, so it
+    /// never moves at random like the samples do.
+    @State private var hasCountedUp = false
 
     private var netWorth: Decimal {
         assets.reduce(0) { $0 + $1.calculateCurrentBalance() }
@@ -67,21 +72,22 @@ struct OnboardingPlansStep: View {
         .navigationBarBackButtonHidden(true)
         .onAppear {
             if selectedPlanID.isEmpty { selectedPlanID = store.yearlyProductId }
+            withAnimation(.easeOut(duration: 1.2).delay(0.35)) { hasCountedUp = true }
         }
     }
 
     private var purchaseBar: some View {
         VStack(spacing: 12) {
-            PlanPurchaseButton(store: store, selectedID: selectedPlanID)
+            PlanPurchaseButton(store: store, selectedID: selectedPlanID, onPurchased: onFinish)
 
-            Button(action: onContinueFree) {
+            Button(action: onFinish) {
                 Text("Continue for free")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderless)
 
-            PaywallLegalFooter(store: store)
+            PaywallLegalFooter(store: store, onRestored: onFinish)
         }
     }
 
@@ -93,10 +99,11 @@ struct OnboardingPlansStep: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.accentColor)
 
-            Text(netWorth, format: .currency(code: currencyCode.rawValue))
+            CountingAmount(amount: hasCountedUp || reduceMotion ? NSDecimalNumber(decimal: netWorth).doubleValue : 0, currencyCode: currencyCode)
                 .scaledFont(size: 40, weight: .bold, design: .rounded, maxSize: 72)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
+                .accessibilityLabel(Text(verbatim: netWorth.accessibilityCurrency(currencyCode)))
 
             Text("Tracked assets: \(assets.count)")
                 .font(.footnote)
@@ -116,9 +123,25 @@ struct OnboardingPlansStep: View {
     }
 }
 
+/// Shows every amount between two values while it animates.
+private struct CountingAmount: View, Animatable {
+    var amount: Double
+    let currencyCode: CurrencyCode
+
+    var animatableData: Double {
+        get { amount }
+        set { amount = newValue }
+    }
+
+    var body: some View {
+        Text(amount, format: .currency(code: currencyCode.rawValue))
+            .monospacedDigit()
+    }
+}
+
 #Preview {
     NavigationStack {
-        OnboardingPlansStep(store: Store(), onContinueFree: {})
+        OnboardingPlansStep(store: Store(), onFinish: {})
     }
     .modelContainer(for: Asset.self, inMemory: true)
 }

@@ -11,48 +11,19 @@ import SwiftUI
 import TipKit
 
 struct HomeView: View {
-    enum ActiveSheet: Identifiable {
+    enum ActiveSheet: String, Identifiable {
         case createOperation
         case createAsset
         case createGoal
-        case viewGoal
-        case viewCategories
+        case createCategory
         case swapAssetOperation
-        case customize
-        case exportImport
+        case settings
         case walletShortcut
-        case pro
         case proCharts
 
-        var id: String {
-            switch self {
-                case .pro:
-                    return "pro"
-                case .proCharts:
-                    return "proCharts"
-                case .createOperation:
-                    return "createOperation"
-                case .createAsset:
-                    return "createAsset"
-                case .createGoal:
-                    return "createGoal"
-                case .viewGoal:
-                    return "viewGoal"
-                case .viewCategories:
-                    return "viewCategories"
-                case .swapAssetOperation:
-                    return "assetAmountSwap"
-                case .customize:
-                    return "customize"
-                case .exportImport:
-                    return "exportImport"
-                case .walletShortcut:
-                    return "walletShortcut"
-            }
-        }
+        var id: String { rawValue }
     }
     
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.requestReview) private var requestReview
     @Environment(Store.self) private var store
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -71,15 +42,12 @@ struct HomeView: View {
 
     @Query var assets: [Asset]
     
-    @Query var goals: [Goal]
-    
     @Query(sort: \AssetOperation.date, order: .reverse) var operations: [AssetOperation]
     
     @Query(sort: \CategoryOperation.name, order: .reverse) var categories: [CategoryOperation]
     
     @State var activeSheet: ActiveSheet?
 
-    private let addAssetTip = AddAssetTip()
     private let addOperationTip = AddOperationTip()
 
     var netWorth: Decimal {
@@ -113,10 +81,16 @@ struct HomeView: View {
         }
     }
 
-    private func requestReviewIfAppropriate() {
+    /// Asks once per version, just after the user logged something, and never over a sheet,
+    /// What's New or the lock screen. If one is up, the next logged operation tries again.
+    private func requestReviewIfAppropriate() async {
         let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         guard lastReviewRequestedVersion != currentVersion,
               operations.count >= 3 else { return }
+        // Lets the editor finish closing.
+        try? await Task.sleep(for: .seconds(1.5))
+        guard lastReviewRequestedVersion != currentVersion,
+              activeSheet == nil, !showWhatsNew, !AppLock.shared.isLocked else { return }
         requestReview()
         lastReviewRequestedVersion = currentVersion
     }
@@ -126,15 +100,19 @@ struct HomeView: View {
     /// iPhone and the folded iPhone Duo: one list of cards.
     private var compactHome: some View {
         List {
-            if showWalletShortcutBanner {
-                WalletShortcutBannerView {
-                    activeSheet = .walletShortcut
+            Section {
+                if assets.isEmpty {
+                    emptyState
+                } else {
+                    quickActions
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                        .listRowBackground(Color.clear)
                 }
             }
 
-            if assets.isEmpty {
-                Section {
-                    emptyState
+            if showWalletShortcutBanner {
+                WalletShortcutBannerView {
+                    activeSheet = .walletShortcut
                 }
             }
 
@@ -157,16 +135,20 @@ struct HomeView: View {
         let sections = Array(visibleSections.enumerated())
         return ScrollView {
             VStack(spacing: 16) {
+                if assets.isEmpty {
+                    emptyState
+                        .homeCard()
+                } else {
+                    quickActions
+                        .frame(maxWidth: 560)
+                        .padding(.vertical, 8)
+                }
+
                 if showWalletShortcutBanner {
                     WalletShortcutBannerView {
                         activeSheet = .walletShortcut
                     }
                     .homeCard()
-                }
-
-                if assets.isEmpty {
-                    emptyState
-                        .homeCard()
                 }
 
                 HStack(alignment: .top, spacing: 16) {
@@ -209,30 +191,28 @@ struct HomeView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Text("Start tracking your money")
-                .font(.title2)
-                .fontWeight(.semibold)
-                .multilineTextAlignment(.center)
-
-            Text("Add your assets, then log income and expenses to see your net worth and monthly progress.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-
-            Button {
-                activeSheet = .createAsset
-            } label: {
-                Text("Add asset")
-                    .font(.headline)
-            }
-            .tint(.accent)
-            .buttonBorderShape(.capsule)
-            .buttonStyle(.bordered)
-            .padding(.top, 4)
+        EmptyStateView(
+            icon: "chart.line.uptrend.xyaxis",
+            title: "Start tracking your money",
+            message: "Add your assets, then log income and expenses to see your net worth and monthly progress.",
+            actionTitle: "Add asset"
+        ) {
+            activeSheet = .createAsset
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+    }
+
+    private var quickActions: some View {
+        QuickActionsRow(actions: [
+            QuickAction(id: "operation", title: "Operation", accessibilityTitle: "Add operation", icon: "plus", isProminent: true, tip: addOperationTip, action: addOperation),
+            QuickAction(id: "swap", title: "Move money", accessibilityTitle: "Transfer Between Assets", icon: "arrow.left.arrow.right", isEnabled: assets.count > 1) { activeSheet = .swapAssetOperation },
+            QuickAction(id: "asset", title: "Asset", accessibilityTitle: "Add asset", icon: "building.columns.fill") { activeSheet = .createAsset },
+            QuickAction(id: "goal", title: "Goal", accessibilityTitle: "Add goal", icon: "target") { activeSheet = .createGoal }
+        ])
+    }
+
+    /// Operations need a category, so without one that comes first.
+    private func addOperation() {
+        activeSheet = categories.isEmpty ? .createCategory : .createOperation
     }
 
     var body: some View {
@@ -249,144 +229,42 @@ struct HomeView: View {
                 : .currency(code: currencyCode.rawValue)))
             .navigationBarTitleDisplayMode(.large)
             .onAppear {
-                AddAssetTip.hasAssets = !assets.isEmpty
                 AddOperationTip.isReady = !assets.isEmpty && !categories.isEmpty && operations.isEmpty
                 WidgetDataBridge.update(assets: assets, currencyCode: currencyCode, compactNumber: compactNumber)
                 if whatsNewVersion != WhatsNewView.release {
                     showWhatsNew = true
                     whatsNewVersion = WhatsNewView.release
                 }
-                requestReviewIfAppropriate()
             }
             .onChange(of: assets) { _, new in
-                AddAssetTip.hasAssets = !new.isEmpty
                 AddOperationTip.isReady = !new.isEmpty && !categories.isEmpty && operations.isEmpty
                 WidgetDataBridge.update(assets: new, currencyCode: currencyCode, compactNumber: compactNumber)
             }
             .onChange(of: categories) { _, new in
                 AddOperationTip.isReady = !assets.isEmpty && !new.isEmpty && operations.isEmpty
             }
-            .onChange(of: operations) { _, new in
+            .onChange(of: operations) { old, new in
                 AddOperationTip.isReady = !assets.isEmpty && !categories.isEmpty && new.isEmpty
                 WidgetDataBridge.update(assets: assets, currencyCode: currencyCode, compactNumber: compactNumber)
-                requestReviewIfAppropriate()
+                if new.count > old.count {
+                    Task { await requestReviewIfAppropriate() }
+                }
             }
             .toolbar {
+                // Stays in reach once the row under the net worth has scrolled away.
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        activeSheet = .createOperation
-                    } label: {
+                    Button(action: addOperation) {
                         VersionedLabel(title: "Add operation", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
                     }
-                    .disabled(assets.count == 0 || categories.count == 0)
-                    .popoverTip(addOperationTip)
+                    .disabled(assets.isEmpty)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if !store.isPro && !store.isLoading {
-                            Section {
-                                Button {
-                                    activeSheet = .pro
-                                } label: {
-                                    Label("Upgrade to ByJo Pro", systemImage: "star.fill")
-                                }
-                            }
-                        }
-
-                        Section {
-                            Button {
-                                activeSheet = .customize
-                            } label: {
-                                Label("Customize Home", systemImage: "slider.horizontal.3")
-                            }
-
-                            Button {
-                                withAnimation {
-                                    compactNumber.toggle()
-                                }
-                            } label: {
-                                Label(compactNumber ? "Long amount" : "Short amount", systemImage: compactNumber ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
-                            }
-                        }
-                        
-                        Section {
-                            Button {
-                                activeSheet = .createAsset
-                            } label: {
-                                Label("Add asset", systemImage: "plus")
-                            }
-                            
-                            Button {
-                                activeSheet = .swapAssetOperation
-                            } label: {
-                                Label("Swap", systemImage: "arrow.up.arrow.down")
-                            }
-                            .disabled(assets.count < 2)
-                        }
-                        
-                        Section {
-                            Button {
-                                activeSheet = .createGoal
-                            } label: {
-                                Label("Add goal", systemImage: "plus")
-                            }
-                            .disabled(assets.isEmpty)
-                            
-                            Button {
-                                activeSheet = .viewGoal
-                            } label: {
-                                Label("Goals", systemImage: "list.bullet")
-                            }
-                            .disabled(goals.isEmpty)
-                        }
-                        
-                        Section {
-                            Button {
-                                activeSheet = .viewCategories
-                            } label: {
-                                Label("Categories", systemImage: "list.bullet")
-                            }
-                        }
-                        Section {
-                            Menu("Currency") {
-                                ForEach(CurrencyCode.allCases, id: \.self) { value in
-                                    Button {
-                                        withAnimation {
-                                            currencyCode = value
-                                        }
-                                    } label: {
-                                        HStack {
-                                            Text(value.rawValue)
-
-                                            if value == currencyCode {
-                                                Image(systemName: "checkmark")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Section {
-                            Button {
-                                activeSheet = .exportImport
-                            } label: {
-                                Label("Export & Import", systemImage: "arrow.up.arrow.down.square")
-                            }
-                        }
-                        #if DEBUG
-                        Section {
-                            Button(role: .destructive) {
-                                MockDataGenerator.generate(in: modelContext)
-                            } label: {
-                                Label("Insert Mock Data", systemImage: "wand.and.stars")
-                            }
-                        }
-                        #endif
+                    Button {
+                        activeSheet = .settings
                     } label: {
-                        VersionedLabel(title: "Menu", newSystemImage: "ellipsis", oldSystemImage: "ellipsis.circle")
+                        Label("Settings", systemImage: "gearshape")
                     }
-                    .popoverTip(addAssetTip)
                 }
             }
             .fullScreenCover(isPresented: $showWhatsNew) {
@@ -397,7 +275,9 @@ struct HomeView: View {
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                     case .createOperation:
-                        if let asset = assets.first, let category = categories.first {
+                        // Starts from the account and category used last.
+                        if let asset = operations.first(where: \.isCashFlow)?.asset ?? assets.first,
+                           let category = operations.first(where: \.isCashFlow)?.category ?? categories.first {
                             EditAssetOperationView(asset: asset, category: category)
                         }
                     case .createAsset:
@@ -406,22 +286,16 @@ struct HomeView: View {
                         if let asset = assets.first {
                             EditGoalView(asset: asset)
                         }
-                    case .viewGoal:
-                        NavigationStack { GoalListView() }
-                    case .viewCategories:
+                    case .createCategory:
                         CategoryOperationView()
                     case .swapAssetOperation:
                         if assets.count > 1, let assetFrom = assets.first, let assetTo = assets.last {
                             AssetAmountSwapView(assetFrom: assetFrom, assetTo: assetTo)
                         }
-                    case .customize:
-                        CustomizeHomeView()
-                    case .exportImport:
-                        ExportImportView()
+                    case .settings:
+                        SettingsView()
                     case .walletShortcut:
                         WalletShortcutSetupView()
-                    case .pro:
-                        PaywallView(store: store)
                     case .proCharts:
                         PaywallView(store: store, context: .charts)
                 }

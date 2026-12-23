@@ -132,7 +132,6 @@
 "Edit" = "Edit";
 "Delete" = "Delete";
 "Cancel" = "Cancel";
-"Skip" = "Skip";
 "Allow" = "Allow";
 
 /* MARK: - Operation Detail */
@@ -544,7 +543,6 @@
 "Unlimited Assets" = "Unlimited Assets";
 "Track every account, card, loan and investment. The free plan covers %lld." = "Track every account, card, loan and investment. The free plan covers %lld.";
 "Give any asset a target and a date, and watch your progress." = "Give any asset a target and a date, and watch your progress.";
-"Schedule bills and income, with a reminder before each one." = "Schedule bills and income, with a reminder before each one.";
 "Home Screen Widgets" = "Home Screen Widgets";
 "Net worth, spending and goals at a glance, without opening the app." = "Net worth, spending and goals at a glance, without opening the app.";
 "Bring in a CSV or JSON file, and take your data with you anytime." = "Bring in a CSV or JSON file, and take your data with you anytime.";
@@ -572,7 +570,6 @@
 "Export & Import with Pro" = "Export & Import with Pro";
 "Your whole financial picture, private and in one place." = "Your whole financial picture, private and in one place.";
 "The free plan covers %lld assets. Pro adds as many as you need." = "The free plan covers %lld assets. Pro adds as many as you need.";
-"Schedule bills and income, and get a reminder before each one." = "Schedule bills and income, and get a reminder before each one.";
 "Bring your data in from a spreadsheet, or take it with you anytime." = "Bring your data in from a spreadsheet, or take it with you anytime.";
 "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro." = "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro.";
 "Savings" = "Savings";
@@ -609,3 +606,97 @@
 "Shown" = "Shown";
 "Hidden" = "Hidden";
 "Required" = "Required";
+
+/* MARK: - App Lock and past balances */
+"Face ID" = "Face ID";
+"Touch ID" = "Touch ID";
+"Optic ID" = "Optic ID";
+"Unlock ByJo to see your finances." = "Unlock ByJo to see your finances.";
+"Confirm it's you to change App Lock." = "Confirm it's you to change App Lock.";
+"ByJo is locked" = "ByJo is locked";
+"Unlock" = "Unlock";
+"Lock ByJo" = "Lock ByJo";
+"App Lock" = "App Lock";
+"Set a passcode in the Settings app to use App Lock." = "Set a passcode in the Settings app to use App Lock.";
+"Asks for %@ or your device passcode each time you open ByJo." = "Asks for %@ or your device passcode each time you open ByJo.";
+"Asks for your device passcode each time you open ByJo." = "Asks for your device passcode each time you open ByJo.";
+"Widgets keep showing your amounts on the Home Screen." = "Widgets keep showing your amounts on the Home Screen.";
+"Rate ByJo" = "Rate ByJo";
+"Import Past Balances…" = "Import Past Balances…";
+"Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around." = "Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around.";
+"Sample Past Balances" = "Sample Past Balances";
+"No dates found. The file needs a row or a column of dates." = "No dates found. The file needs a row or a column of dates.";
+"No balances found next to the dates." = "No balances found next to the dates.";
+"Past Balances" = "Past Balances";
+"Assets with imported history: %lld" = "Assets with imported history: %lld";
+"First date" = "First date";
+"Last date" = "Last date";
+"Latest total" = "Latest total";
+"The latest total adds up the columns you include. It should match your spreadsheet." = "The latest total adds up the columns you include. It should match your spreadsheet.";
+"Dates after today are left out." = "Dates after today are left out.";
+"Import into" = "Import into";
+"New asset" = "New asset";
+"ByJo already has data for this whole period, so nothing will be added." = "ByJo already has data for this whole period, so nothing will be added.";
+"Only balances older than this asset's data are added. Its current balance doesn't change." = "Only balances older than this asset's data are added. Its current balance doesn't change.";
+"This looks like a total of other columns, so it's left out to avoid counting money twice." = "This looks like a total of other columns, so it's left out to avoid counting money twice.";
+"Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings." = "Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings.";
+"Import Past Balances" = "Import Past Balances";
+"Bring your net worth spreadsheet into ByJo and see your history from the first date." = "Bring your net worth spreadsheet into ByJo and see your history from the first date.";
+
+// Settings, quick actions and filters
+"Settings" = "Settings";
+"Preferences" = "Preferences";
+"Short amounts" = "Short amounts";
+"Security" = "Security";
+"Data" = "Data";
+"About" = "About";
+"Everything is unlocked. Thank you!" = "Everything is unlocked. Thank you!";
+"Manage Subscription" = "Manage Subscription";
+"No purchases found" = "No purchases found";
+"There is no active ByJo Pro plan on this Apple Account." = "There is no active ByJo Pro plan on this Apple Account.";
+"Amount owed" = "Amount owed";
+"Starting Balance" = "Starting Balance";
+"More" = "More";
+"Goal" = "Goal";
+"Filter and Sort" = "Filter and Sort";
+"Select Operations" = "Select Operations";
+"No operations yet" = "No operations yet";
+"By Asset" = "By Asset";
+"By Category" = "By Category";
+"By Merchant" = "By Merchant";
+"Splits balanced" = "Splits balanced";
+"Remaining: %@" = "Remaining: %@";
+"Select an asset" = "Select an asset";
+"Pick an asset to see its balance and operations." = "Pick an asset to see its balance and operations.";
+"Select an operation" = "Select an operation";
+"Pick an operation to see its details." = "Pick an operation to see its details.";
+/* Quick action: one short word, it sits under a small icon */
+"Move money" = "Transfer";
+
+/* MARK: - Feature tour */
+"Pay, and it's logged" = "Pay, and it's logged";
+"Never forget a bill" = "Never forget a bill";
+"See where your money goes" = "See where your money goes";
+"Your money at a glance" = "Your money at a glance";
+"Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like." = "Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like.";
+"Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add." = "Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add.";
+"Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day." = "Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day.";
+"Put your net worth, spending and goals on your Home Screen, and check them without opening the app." = "Put your net worth, spending and goals on your Home Screen, and check them without opening the app.";
+"Coffee shop" = "Coffee shop";
+"Groceries" = "Groceries";
+"Rent" = "Rent";
+"Salary" = "Salary";
+"Streaming" = "Streaming";
+"Example" = "Example";
+"Schedule bills and income, with a reminder when each one is due." = "Schedule bills and income, with a reminder when each one is due.";
+
+/* MARK: - What's New 1.1.11 and review sheet */
+"Touch Your Charts" = "Touch Your Charts";
+"Tap or drag a chart to see exact amounts and dates." = "Tap or drag a chart to see exact amounts and dates.";
+"Everything Within Reach" = "Everything Within Reach";
+"Add, transfer and set goals right under your net worth. The rest now lives in Settings." = "Add, transfer and set goals right under your net worth. The rest now lives in Settings.";
+"Help others find ByJo" = "Help others find ByJo";
+"A short review makes a real difference." = "A short review makes a real difference.";
+"Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide." = "Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide.";
+"Write a Review" = "Write a Review";
+"Not Now" = "Not Now";

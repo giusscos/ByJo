@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct WalletShortcutSetupView: View {
+    var isPushed = false
+
     private static let shortcutURL = URL(string: "https://www.icloud.com/shortcuts/c29808a91f934297a0470ed96cfcfa8b")!
     private static let createAutomationURL = URL(string: "shortcuts://create-automation")!
 
@@ -15,7 +17,7 @@ struct WalletShortcutSetupView: View {
     @AppStorage("showApplePayShortcutBanner") private var showWalletShortcutBanner: Bool = true
 
     var body: some View {
-        NavigationStack {
+        EmbeddableNavigationStack(isPushed: isPushed) {
             List {
                 introSection
                 getShortcutSection
@@ -27,8 +29,10 @@ struct WalletShortcutSetupView: View {
             .navigationTitle("Wallet Auto-Log")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                if !isPushed {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
         }

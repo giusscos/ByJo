@@ -11,11 +11,13 @@ import SwiftData
 struct GoalListView: View {
     enum ActiveSheet: Identifiable {
         case create
+        case createAsset
         case edit(Goal)
 
         var id: String {
             switch self {
             case .create: return "create"
+            case .createAsset: return "createAsset"
             case .edit(let goal): return "edit-\(goal.id)"
             }
         }
@@ -40,6 +42,17 @@ struct GoalListView: View {
 
     var body: some View {
         List {
+            if goals.isEmpty {
+                EmptyStateView(
+                    icon: "target",
+                    title: "No active goals yet",
+                    message: "Give any asset a target and a date, and watch your progress.",
+                    actionTitle: assets.isEmpty ? "Add asset" : "Add goal"
+                ) {
+                    activeSheet = assets.isEmpty ? .createAsset : .create
+                }
+            }
+
             if !ongoingGoals.isEmpty {
                 Section("Ongoing") {
                     ForEach(ongoingGoals) { goal in
@@ -106,6 +119,7 @@ struct GoalListView: View {
                 } label: {
                     VersionedLabel(title: "Add goal", newSystemImage: "plus", oldSystemImage: "plus.circle.fill")
                 }
+                .disabled(assets.isEmpty)
             }
         }
         .sheet(item: $activeSheet) { sheet in
@@ -114,6 +128,8 @@ struct GoalListView: View {
                 if let asset = assets.first {
                     EditGoalView(asset: asset)
                 }
+            case .createAsset:
+                EditAssetView()
             case .edit(let goal):
                 if let asset = goal.asset {
                     EditGoalView(goal: goal, asset: asset)

@@ -32,19 +32,23 @@ struct WidgetDataBridge {
 
     private static func writeNetWorth(assets: [Asset], currencyCode: CurrencyCode, compactNumber: Bool, to defaults: UserDefaults) {
         let netWorth = assets.reduce(0.0) { $0 + d($1.calculateCurrentBalance()) }
-        let rows = assets.enumerated().map { idx, a in
-            WNetWorthData.AssetRow(id: a.id.uuidString, name: a.name,
-                                   balance: d(a.calculateCurrentBalance()), colorIndex: idx % 8)
-        }
+        // Biggest first, debts included: the widget only has room for a few.
+        let rows = assets.map { (asset: $0, balance: d($0.calculateCurrentBalance())) }
+            .sorted { abs($0.balance) > abs($1.balance) }
+            .enumerated()
+            .map { idx, row in
+                WNetWorthData.AssetRow(id: row.asset.id.uuidString, name: row.asset.name,
+                                       balance: row.balance, colorIndex: idx % 8)
+            }
         defaults.encode(WNetWorthData(netWorth: netWorth, currencyCode: currencyCode.rawValue,
                                        compactNumber: compactNumber, assets: rows, updatedAt: Date()), forKey: .netWorth)
     }
 
     private static func writeSpendmeter(allOps: [AssetOperation], currencyCode: CurrencyCode, to defaults: UserDefaults) {
         let range = DateRangeOption.month.dateRange
-        let inflow   = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 }
+        let inflow   = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 && $0.isCashFlow }
                              .reduce(Decimal(0)) { $0 + $1.amount }
-        let outflow  = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+        let outflow  = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
                              .reduce(Decimal(0)) { $0 + abs($1.amount) }
         let inc = d(inflow), exp = d(outflow)
         let ratio = inc > 0 ? min(max(exp / inc, 0), 1) : (exp > 0 ? 1.0 : 0.0)
@@ -83,9 +87,9 @@ struct WidgetDataBridge {
 
     private static func writeSavingsRate(allOps: [AssetOperation], currencyCode: CurrencyCode, to defaults: UserDefaults) {
         let range = DateRangeOption.month.dateRange
-        let inflow   = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 }
+        let inflow   = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 && $0.isCashFlow }
                              .reduce(Decimal(0)) { $0 + $1.amount }
-        let outflow  = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+        let outflow  = allOps.filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
                              .reduce(Decimal(0)) { $0 + abs($1.amount) }
         let inc = d(inflow), exp = d(outflow)
         let rate = inc > 0 ? max(0, (inc - exp) / inc) : 0
@@ -110,7 +114,7 @@ struct WidgetDataBridge {
 
     private static func writeExpenseBreakdown(allOps: [AssetOperation], currencyCode: CurrencyCode, compactNumber: Bool, to defaults: UserDefaults) {
         let range = DateRangeOption.month.dateRange
-        let expenses = allOps.filter { $0.amount < 0 && $0.date >= range.startDate && $0.date <= range.endDate }
+        let expenses = allOps.filter { $0.amount < 0 && $0.date >= range.startDate && $0.date <= range.endDate && $0.isCashFlow }
         guard !expenses.isEmpty else {
             defaults.encode(WExpenseBreakdownData(slices: [], currencyCode: currencyCode.rawValue,
                                                    compactNumber: compactNumber, updatedAt: Date()), forKey: .expenseBreakdown)
@@ -192,10 +196,10 @@ struct WidgetDataBridge {
             let monthsAgo = -(lookback - 1 - offset)
             guard let monthDate = calendar.date(byAdding: .month, value: monthsAgo, to: now),
                   let start = calendar.date(from: calendar.dateComponents([.year, .month], from: monthDate)),
-                  let end = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: start)
+                  let end = calendar.date(byAdding: DateComponents(month: 1, second: -1), to: start)
             else { return nil }
             let total = allOps
-                .filter { $0.amount < 0 && $0.date >= start && $0.date <= end }
+                .filter { $0.amount < 0 && $0.date >= start && $0.date <= end && $0.isCashFlow }
                 .reduce(0.0) { $0 + abs(d($1.amount)) }
             return .init(id: "\(start.timeIntervalSince1970)", month: start, amount: total)
         }
@@ -210,9 +214,9 @@ struct WidgetDataBridge {
             let monthsAgo = -(5 - offset)
             guard let monthDate = calendar.date(byAdding: .month, value: monthsAgo, to: now),
                   let start = calendar.date(from: calendar.dateComponents([.year, .month], from: monthDate)),
-                  let end = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: start)
+                  let end = calendar.date(byAdding: DateComponents(month: 1, second: -1), to: start)
             else { return nil }
-            let ops = allOps.filter { $0.date >= start && $0.date <= end }
+            let ops = allOps.filter { $0.date >= start && $0.date <= end && $0.isCashFlow }
             let inflow = ops.filter { $0.amount > 0 }.reduce(Decimal(0)) { $0 + $1.amount }
             let outflow = ops.filter { $0.amount < 0 }.reduce(Decimal(0)) { $0 + abs($1.amount) }
             guard inflow > 0 else { return nil }

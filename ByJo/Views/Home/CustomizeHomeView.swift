@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct CustomizeHomeView: View {
+    var isPushed = false
+
     @AppStorage("homeSectionOrder") var sectionOrderString: String = HomeSection.defaultOrderString
     @AppStorage("homeSectionHidden") var sectionHiddenString: String = ""
     @AppStorage("showApplePayShortcutBanner") var showWalletShortcutBanner: Bool = true
@@ -16,7 +18,7 @@ struct CustomizeHomeView: View {
     @State private var showPaywall = false
 
     var body: some View {
-        NavigationStack {
+        EmbeddableNavigationStack(isPushed: isPushed) {
             List {
                 Section {
                     HStack(spacing: 12) {
@@ -61,12 +63,7 @@ struct CustomizeHomeView: View {
                                 Text("Reorder and hide Home sections")
                                     .foregroundStyle(Color.primary)
                                 Spacer(minLength: 0)
-                                Text(verbatim: "Pro")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.accentColor, in: Capsule())
+                                ProBadge()
                             }
                         }
                     }

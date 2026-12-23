@@ -25,6 +25,7 @@ struct ContentView: View {
             }
         }
         .environment(store)
+        .appLocked()
         // Placed here so the task is always alive regardless of which view is shown.
         .subscriptionStatusTask(for: store.groupId) { taskState in
             guard let statuses = taskState.value else { return }

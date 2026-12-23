@@ -174,6 +174,8 @@ enum DataManager {
         var lines = ["name,date,amount,asset,category,frequency,note"]
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate]
+        // The default is GMT, which moves midnight to the day before in Europe and Asia.
+        iso.timeZone = .current
         for op in operations.sorted(by: { $0.date < $1.date }) {
             let fields: [String] = [
                 escape(op.name),
@@ -197,47 +199,76 @@ enum DataManager {
     // MARK: CSV Parsing
 
     static func parseCSV(_ text: String) -> (headers: [String], rows: [[String]]) {
-        var lines = text.components(separatedBy: "\n")
-            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "\r")) }
-            .filter { !$0.isEmpty }
-        guard !lines.isEmpty else { return ([], []) }
-        let headers = parseLine(lines.removeFirst())
-        return (headers, lines.map { parseLine($0) })
+        var rows = parseRows(text)
+        guard !rows.isEmpty else { return ([], []) }
+        return (rows.removeFirst(), rows)
     }
 
-    private static func parseLine(_ line: String) -> [String] {
-        var result: [String] = []
-        var current = ""
-        var inQuotes = false
-        var i = line.startIndex
-        while i < line.endIndex {
-            let c = line[i]
-            if inQuotes {
-                if c == "\"" {
-                    let next = line.index(after: i)
-                    if next < line.endIndex && line[next] == "\"" {
-                        current.append("\"")
-                        i = line.index(after: next)
-                        continue
-                    }
-                    inQuotes = false
-                } else {
-                    current.append(c)
-                }
-            } else {
-                switch c {
-                case "\"": inQuotes = true
-                case ",":
-                    result.append(current)
-                    current = ""
-                default:
-                    current.append(c)
-                }
-            }
-            i = line.index(after: i)
+    /// Text of a CSV file. Excel saves UTF-8 with a byte-order mark, UTF-16 or Windows Latin.
+    static func readText(at url: URL) -> String? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        if data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF]) {
+            return String(data: data, encoding: .utf16)
         }
-        result.append(current)
-        return result
+        let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252)
+        return text.map { $0.hasPrefix("\u{FEFF}") ? String($0.dropFirst()) : $0 }
+    }
+
+    /// Every non-empty row of a CSV file, header included.
+    static func parseRows(_ text: String) -> [[String]] {
+        let delimiter = detectDelimiter(text)
+        var rows: [[String]] = []
+        var row: [String] = []
+        var field = ""
+        var inQuotes = false
+        var i = text.startIndex
+
+        func endRow() {
+            row.append(field)
+            field = ""
+            if row.count > 1 || !row[0].isEmpty { rows.append(row) }
+            row = []
+        }
+
+        while i < text.endIndex {
+            let c = text[i]
+            let next = text.index(after: i)
+            if inQuotes {
+                if c != "\"" {
+                    field.append(c)
+                } else if next < text.endIndex, text[next] == "\"" {
+                    field.append("\"")
+                    i = text.index(after: next)
+                    continue
+                } else {
+                    inQuotes = false
+                }
+            } else if c == "\"" {
+                inQuotes = true
+            } else if c == delimiter {
+                row.append(field)
+                field = ""
+            } else if c.isNewline {
+                endRow()
+            } else {
+                field.append(c)
+            }
+            i = next
+        }
+        endRow()
+        return rows
+    }
+
+    /// Where the comma is the decimal separator, spreadsheets separate columns with ";".
+    /// The separator is the one found on the most lines.
+    private static func detectDelimiter(_ text: String) -> Character {
+        let lines = text.split(whereSeparator: \.isNewline).prefix(10)
+        var best: (delimiter: Character, count: Int) = (",", 0)
+        for delimiter in [",", ";", "\t"] as [Character] {
+            let count = lines.filter { $0.contains(delimiter) }.count
+            if count > best.count { best = (delimiter, count) }
+        }
+        return best.delimiter
     }
 
     // MARK: CSV Validation
@@ -271,6 +302,10 @@ enum DataManager {
 
         var valid: [CSVImportRow] = []
 
+        // One reading for the whole file, so 01/02 and 13/02 or 1,234 and 1,234.56 agree.
+        let dates = BalanceDateReader(texts: rows.map { dateIdx < $0.count ? $0[dateIdx].trimmingCharacters(in: .whitespaces) : "" }, minimum: 1, locale: .current)
+        let amounts = BalanceAmountReader(texts: rows.map { amountIdx < $0.count ? $0[amountIdx] : "" }, assumedDecimal: ".")
+
         for (i, row) in rows.enumerated() {
             let rowNum = i + 2
 
@@ -286,14 +321,11 @@ enum DataManager {
             if name.isEmpty      { errors.append(.rowError(rowNum, String(localized: "Description is empty"))); continue }
             if assetName.isEmpty { errors.append(.rowError(rowNum, String(localized: "Asset name is empty"))); continue }
 
-            guard let date = parseDate(dateStr) else {
+            guard let date = isoFormatter.date(from: dateStr) ?? dates?.date(from: dateStr) ?? parseDate(dateStr) else {
                 errors.append(.rowError(rowNum, String(format: String(localized: "Cannot parse date \"%@\""), dateStr))); continue
             }
 
-            let cleanAmount = amountStr
-                .replacingOccurrences(of: " ", with: "")
-                .replacingOccurrences(of: ",", with: ".")
-            guard let amount = Decimal(string: cleanAmount) else {
+            guard let amount = amounts.amount(from: amountStr) else {
                 errors.append(.rowError(rowNum, String(format: String(localized: "Cannot parse amount \"%@\""), amountStr))); continue
             }
 
@@ -314,17 +346,19 @@ enum DataManager {
         return (valid, errors)
     }
 
+    /// Dates with a time keep it; `BalanceDateReader` reads days only.
+    private static let isoFormatter = ISO8601DateFormatter()
+
+    private static let dateFormatters: [DateFormatter] = ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", "dd-MM-yyyy", "MM-dd-yyyy", "yyyy/MM/dd"].map {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = $0
+        return formatter
+    }
+
+    /// For the cells that don't follow the format of the rest of the file.
     private static func parseDate(_ string: String) -> Date? {
-        let s = string.trimmingCharacters(in: .whitespaces)
-        let iso = ISO8601DateFormatter()
-        if let d = iso.date(from: s) { return d }
-        for format in ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", "dd-MM-yyyy", "MM-dd-yyyy", "yyyy/MM/dd"] {
-            let f = DateFormatter()
-            f.dateFormat = format
-            f.locale = Locale(identifier: "en_US_POSIX")
-            if let d = f.date(from: s) { return d }
-        }
-        return nil
+        dateFormatters.lazy.compactMap { $0.date(from: string) }.first
     }
 
     // MARK: JSON Validation
@@ -454,6 +488,86 @@ enum DataManager {
 
         try context.save()
         return (imported, skipped)
+    }
+
+    // MARK: Past balances
+
+    /// Where a spreadsheet column goes.
+    struct BalanceImportItem {
+        enum Destination {
+            case newAsset(name: String, type: AssetType)
+            case existing(Asset)
+        }
+
+        let destination: Destination
+        let points: [BalanceTable.Point]
+
+        /// Debts are negative balances in ByJo, but spreadsheets often list what is owed as a positive amount.
+        static func signed(_ points: [BalanceTable.Point], for type: AssetType) -> [BalanceTable.Point] {
+            guard type.isDebt, !points.contains(where: { $0.value < 0 }) else { return points }
+            return points.map { .init(date: $0.date, value: -$0.value) }
+        }
+
+        func plan(tableStart: Date) -> BalanceImportPlan? {
+            switch destination {
+            case .newAsset:
+                return BalanceImportPlan(points: points, tableStart: tableStart)
+            case .existing(let asset):
+                let start = ((asset.operations ?? []).map(\.date) + [asset.timestamp]).min() ?? asset.timestamp
+                return BalanceImportPlan(points: points, tableStart: tableStart, existing: (start, asset.initialBalance))
+            }
+        }
+    }
+
+    /// Records past balances as value updates. An asset already in ByJo only gains the period
+    /// before its own data, so its current balance doesn't change.
+    /// - Returns: How many assets got a history.
+    @discardableResult
+    static func importBalances(_ items: [BalanceImportItem], tableStart: Date, context: ModelContext) throws -> Int {
+        var category: CategoryOperation?
+        var count = 0
+
+        for item in items {
+            guard let plan = item.plan(tableStart: tableStart) else { continue }
+
+            let asset: Asset
+            switch item.destination {
+            case .newAsset(let name, let type):
+                asset = Asset(name: name, type: type, initialBalance: plan.initialBalance)
+                context.insert(asset)
+            case .existing(let existing):
+                asset = existing
+                asset.initialBalance = plan.initialBalance
+            }
+            // History charts start here.
+            asset.timestamp = plan.startDate
+
+            for update in plan.updates {
+                let updateCategory = category ?? valueUpdateCategory(in: context)
+                category = updateCategory
+                context.insert(AssetOperation(
+                    name: String(localized: "Value update"),
+                    date: update.date,
+                    amount: update.value,
+                    asset: asset,
+                    category: updateCategory
+                ))
+            }
+            count += 1
+        }
+
+        try context.save()
+        return count
+    }
+
+    /// The category for "Value update" operations, created on first use.
+    static func valueUpdateCategory(in context: ModelContext) -> CategoryOperation {
+        let existing = (try? context.fetch(FetchDescriptor<CategoryOperation>()))?
+            .first { $0.isValueUpdate }
+        if let existing { return existing }
+        let category = CategoryOperation(name: String(localized: "Value update"))
+        context.insert(category)
+        return category
     }
 
     // MARK: JSON Duplicate counting

@@ -22,7 +22,7 @@ private enum SpendmeterTimeframe: String, CaseIterable {
         switch self {
         case .day:
             let start = calendar.startOfDay(for: now)
-            let end = calendar.date(byAdding: .day, value: 1, to: start)!
+            let end = calendar.date(byAdding: DateComponents(day: 1, second: -1), to: start)!
             return (start, end)
         case .week:
             return DateRangeOption.week.dateRange
@@ -40,7 +40,7 @@ private enum SpendmeterTimeframe: String, CaseIterable {
         case .day:
             let todayStart = calendar.startOfDay(for: now)
             let yesterdayStart = calendar.date(byAdding: .day, value: -1, to: todayStart)!
-            return (yesterdayStart, todayStart)
+            return (yesterdayStart, todayStart.addingTimeInterval(-1))
         case .week:
             return DateRangeOption.week.previousRange
         case .month:
@@ -74,14 +74,14 @@ struct SaveToSpendGaugeView: View {
     private var inflow: Decimal {
         let range = selectedTimeframe.dateRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + $1.amount }
     }
 
     private var outflow: Decimal {
         let range = selectedTimeframe.dateRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + abs($1.amount) }
     }
 
@@ -95,14 +95,14 @@ struct SaveToSpendGaugeView: View {
     private var previousInflow: Decimal {
         let range = selectedTimeframe.previousRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + $1.amount }
     }
 
     private var previousOutflow: Decimal {
         let range = selectedTimeframe.previousRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + abs($1.amount) }
     }
 

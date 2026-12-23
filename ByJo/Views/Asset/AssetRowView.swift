@@ -16,25 +16,31 @@ struct AssetRowView: View {
     var asset: Asset
     
     var body: some View {
-        AdaptiveStack {
-            VStack (alignment: .leading, spacing: 0) {
+        AdaptiveStack(spacing: 12) {
+            // At accessibility sizes the icon would only push the name down.
+            if !dynamicTypeSize.isAccessibilitySize {
+                AssetTypeIcon(type: asset.type)
+            }
+
+            VStack (alignment: .leading, spacing: 2) {
+                Text(asset.name)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                    .font(.headline)
+
                 Text(asset.type.displayName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                
-                Text(asset.name)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-                    .font(.title2)
-                    .fontWeight(.semibold)
+                    .lineLimit(1)
             }
             
             Spacer(minLength: 0)
             
             Text(asset.calculateCurrentBalance(), format: compactNumber ? .currency(code: currency.rawValue).notation(.compactName) : .currency(code: currency.rawValue))
                 .lineLimit(1)
-                .truncationMode(.middle)
-                .font(.title)
+                .minimumScaleFactor(0.7)
+                .font(.title3)
                 .fontWeight(.semibold)
+                .foregroundStyle(asset.type.isDebt ? Color.red : Color.primary)
                 .contentTransition(.numericText(value: compactNumber ? 0 : 1))
         }
     }

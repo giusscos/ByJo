@@ -136,7 +136,6 @@
 "Edit" = "تعديل";
 "Delete" = "حذف";
 "Cancel" = "إلغاء";
-"Skip" = "تخطٍّ";
 "Allow" = "سماح";
 
 /* MARK: - Operation Detail */
@@ -548,7 +547,6 @@
 "Unlimited Assets" = "أصول بلا حدود";
 "Track every account, card, loan and investment. The free plan covers %lld." = "تتبّع كل حساب وبطاقة وقرض واستثمار. تشمل الخطة المجانية %lld.";
 "Give any asset a target and a date, and watch your progress." = "حدّد لأي أصل هدفًا وموعدًا، وتابع تقدّمك.";
-"Schedule bills and income, with a reminder before each one." = "جدوِل الفواتير والدخل، مع تذكير قبل كل موعد.";
 "Home Screen Widgets" = "أدوات الشاشة الرئيسية";
 "Net worth, spending and goals at a glance, without opening the app." = "صافي الثروة والإنفاق والأهداف بنظرة واحدة، دون فتح التطبيق.";
 "Bring in a CSV or JSON file, and take your data with you anytime." = "استورد ملف CSV أو JSON، وخذ بياناتك معك في أي وقت.";
@@ -576,7 +574,6 @@
 "Export & Import with Pro" = "التصدير والاستيراد مع Pro";
 "Your whole financial picture, private and in one place." = "صورتك المالية كاملة، بخصوصية وفي مكان واحد.";
 "The free plan covers %lld assets. Pro adds as many as you need." = "تشمل الخطة المجانية %lld أصول. ويضيف Pro ما تحتاجه منها بلا حدود.";
-"Schedule bills and income, and get a reminder before each one." = "جدوِل الفواتير والدخل، واحصل على تذكير قبل كل موعد.";
 "Bring your data in from a spreadsheet, or take it with you anytime." = "استورد بياناتك من جدول بيانات، أو خذها معك في أي وقت.";
 "The free plan covers %lld assets. Pick one of your assets, or open ByJo to upgrade to Pro." = "تشمل الخطة المجانية %lld أصول. اختر أحد أصولك، أو افتح ByJo للترقية إلى Pro.";
 "Savings" = "المدخرات";
@@ -613,3 +610,97 @@
 "Shown" = "ظاهر";
 "Hidden" = "مخفي";
 "Required" = "مطلوب";
+
+/* MARK: - App Lock and past balances */
+"Face ID" = "Face ID";
+"Touch ID" = "Touch ID";
+"Optic ID" = "Optic ID";
+"Unlock ByJo to see your finances." = "افتح قفل ByJo لعرض أموالك.";
+"Confirm it's you to change App Lock." = "أكّد هويتك لتغيير قفل التطبيق.";
+"ByJo is locked" = "‏ByJo مقفل";
+"Unlock" = "فتح القفل";
+"Lock ByJo" = "قفل ByJo";
+"App Lock" = "قفل التطبيق";
+"Set a passcode in the Settings app to use App Lock." = "عيّن رمز دخول في تطبيق الإعدادات لاستخدام قفل التطبيق.";
+"Asks for %@ or your device passcode each time you open ByJo." = "يطلب %@ أو رمز دخول الجهاز في كل مرة تفتح فيها ByJo.";
+"Asks for your device passcode each time you open ByJo." = "يطلب رمز دخول الجهاز في كل مرة تفتح فيها ByJo.";
+"Widgets keep showing your amounts on the Home Screen." = "تستمر الأدوات في عرض مبالغك على الشاشة الرئيسية.";
+"Rate ByJo" = "قيّم ByJo";
+"Import Past Balances…" = "استيراد الأرصدة السابقة…";
+"Past balances turn a net worth spreadsheet into history: one row per date and one column per account, or the other way around." = "تحوّل الأرصدة السابقة جدول بيانات صافي الثروة إلى سجل: صف لكل تاريخ وعمود لكل حساب، أو العكس.";
+"Sample Past Balances" = "نموذج للأرصدة السابقة";
+"No dates found. The file needs a row or a column of dates." = "لم يُعثر على تواريخ. يحتاج الملف إلى صف أو عمود من التواريخ.";
+"No balances found next to the dates." = "لم يُعثر على أرصدة بجانب التواريخ.";
+"Past Balances" = "الأرصدة السابقة";
+"Assets with imported history: %lld" = "الأصول ذات السجل المستورد: %lld";
+"First date" = "أول تاريخ";
+"Last date" = "آخر تاريخ";
+"Latest total" = "آخر إجمالي";
+"The latest total adds up the columns you include. It should match your spreadsheet." = "يجمع آخر إجمالي الأعمدة التي تختارها، ويُفترض أن يطابق جدول بياناتك.";
+"Dates after today are left out." = "تُستبعد التواريخ التي تلي اليوم.";
+"Import into" = "استيراد إلى";
+"New asset" = "أصل جديد";
+"ByJo already has data for this whole period, so nothing will be added." = "لدى ByJo بيانات لهذه الفترة كاملة، لذا لن يُضاف شيء.";
+"Only balances older than this asset's data are added. Its current balance doesn't change." = "تُضاف فقط الأرصدة الأقدم من بيانات هذا الأصل. لا يتغير رصيده الحالي.";
+"This looks like a total of other columns, so it's left out to avoid counting money twice." = "يبدو هذا إجماليًا لأعمدة أخرى، لذا استُبعد حتى لا تُحسب الأموال مرتين.";
+"Keep your finances private with Face ID, Touch ID or your passcode. Turn it on in Settings." = "حافظ على خصوصية أموالك باستخدام Face ID أو Touch ID أو رمز الدخول. فعّله من الإعدادات في ByJo.";
+"Import Past Balances" = "استيراد الأرصدة السابقة";
+"Bring your net worth spreadsheet into ByJo and see your history from the first date." = "انقل جدول بيانات صافي ثروتك إلى ByJo وشاهد السجل من أول تاريخ.";
+
+// Settings, quick actions and filters
+"Settings" = "الإعدادات";
+"Preferences" = "التفضيلات";
+"Short amounts" = "مبالغ مختصرة";
+"Security" = "الأمان";
+"Data" = "البيانات";
+"About" = "حول التطبيق";
+"Everything is unlocked. Thank you!" = "كل الميزات مفتوحة. شكرًا لك!";
+"Manage Subscription" = "إدارة الاشتراك";
+"No purchases found" = "لم يتم العثور على مشتريات";
+"There is no active ByJo Pro plan on this Apple Account." = "لا توجد خطة ByJo Pro نشطة على حساب Apple هذا.";
+"Amount owed" = "المبلغ المستحق";
+"Starting Balance" = "الرصيد الافتتاحي";
+"More" = "المزيد";
+"Goal" = "هدف";
+"Filter and Sort" = "التصفية والفرز";
+"Select Operations" = "تحديد العمليات";
+"No operations yet" = "لا توجد عمليات بعد";
+"By Asset" = "حسب الأصل";
+"By Category" = "حسب الفئة";
+"By Merchant" = "حسب التاجر";
+"Splits balanced" = "الأجزاء متوازنة";
+"Remaining: %@" = "المتبقي: %@";
+"Select an asset" = "اختر أصلًا";
+"Pick an asset to see its balance and operations." = "اختر أصلًا لعرض رصيده وعملياته.";
+"Select an operation" = "اختر عملية";
+"Pick an operation to see its details." = "اختر عملية لعرض تفاصيلها.";
+/* Quick action: one short word, it sits under a small icon */
+"Move money" = "نقل";
+
+/* MARK: - Feature tour */
+"Pay, and it's logged" = "ادفع ويُسجَّل المبلغ";
+"Never forget a bill" = "لا تنسَ أي فاتورة";
+"See where your money goes" = "اعرف أين تذهب أموالك";
+"Your money at a glance" = "أموالك بنظرة واحدة";
+"Pay with a tap and ByJo can log the shop and the amount. You set it up once in Shortcuts, whenever you like." = "ادفع بلمسة ويمكن لـ ByJo تسجيل المتجر والمبلغ. تضبط ذلك مرة واحدة في تطبيق الاختصارات، متى شئت.";
+"Enter rent, salary and subscriptions once. ByJo reminds you when each one is due and gets it ready to add." = "أدخل الإيجار والراتب والاشتراكات مرة واحدة. يذكّرك ByJo عند موعد استحقاق كل منها ويجهّزها للإضافة.";
+"Follow your net worth over time and see what you spend on. Tap or drag a chart to check any day." = "تابع صافي ثروتك مع الوقت واعرف على ماذا تنفق. اضغط على الرسم البياني أو اسحب لعرض أي يوم.";
+"Put your net worth, spending and goals on your Home Screen, and check them without opening the app." = "ضع صافي ثروتك وإنفاقك وأهدافك على الشاشة الرئيسية، واطّلع عليها دون فتح التطبيق.";
+"Coffee shop" = "مقهى";
+"Groceries" = "بقالة";
+"Rent" = "الإيجار";
+"Salary" = "الراتب";
+"Streaming" = "خدمة بث";
+"Example" = "مثال";
+"Schedule bills and income, with a reminder when each one is due." = "جدوِل الفواتير والدخل، مع تذكير عند موعد استحقاق كل منها.";
+
+/* MARK: - What's New 1.1.11 and review sheet */
+"Touch Your Charts" = "المس رسومك البيانية";
+"Tap or drag a chart to see exact amounts and dates." = "اضغط على الرسم البياني أو اسحب فوقه لرؤية المبالغ والتواريخ بدقة.";
+"Everything Within Reach" = "كل شيء في متناول يدك";
+"Add, transfer and set goals right under your net worth. The rest now lives in Settings." = "أضف العمليات وحوّل الأموال وحدّد الأهداف مباشرةً أسفل صافي ثروتك. أما الباقي فأصبح في الإعدادات.";
+"Help others find ByJo" = "ساعد الآخرين في العثور على ByJo";
+"A short review makes a real difference." = "مراجعة قصيرة تُحدث فرقًا حقيقيًا.";
+"Hi, I'm Giuseppe. I design and build ByJo on my own, with no ads and no tracking. Small apps are hard to find on the App Store, and an honest review helps people decide." = "مرحبًا، أنا Giuseppe. أصمّم ByJo وأطوّره بمفردي، من دون إعلانات ومن دون تتبّع. من الصعب العثور على التطبيقات الصغيرة في App Store، والمراجعة الصادقة تساعد الآخرين على اتخاذ القرار.";
+"Write a Review" = "كتابة مراجعة";
+"Not Now" = "ليس الآن";

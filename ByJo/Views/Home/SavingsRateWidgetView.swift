@@ -17,14 +17,14 @@ struct SavingsRateWidgetView: View {
     private var inflow: Decimal {
         let range = DateRangeOption.month.dateRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount > 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + $1.amount }
     }
 
     private var outflow: Decimal {
         let range = DateRangeOption.month.dateRange
         return allOperations
-            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 }
+            .filter { $0.date >= range.startDate && $0.date <= range.endDate && $0.amount < 0 && $0.isCashFlow }
             .reduce(Decimal(0)) { $0 + abs($1.amount) }
     }
 

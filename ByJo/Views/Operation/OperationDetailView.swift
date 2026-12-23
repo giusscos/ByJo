@@ -68,7 +68,7 @@ struct OperationDetailView: View {
 
                     Label(
                         isInflow ? "Inflow" : "Outflow",
-                        systemImage: isInflow ? "arrow.down.circle.fill" : "arrow.up.circle.fill"
+                        systemImage: isInflow ? "arrow.up.circle.fill" : "arrow.down.circle.fill"
                     )
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(accentColor)

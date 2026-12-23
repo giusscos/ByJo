@@ -45,22 +45,8 @@ struct ExpenseBreakdownWidget: Widget {
     }
 }
 
-private let ebPalette: [Color] = [.red, .orange, .pink, .purple, .indigo, .blue, .green, .cyan]
+private let ebPalette: [Color] = [.red, .orange, .indigo, .cyan, .pink, .green, .blue, .purple]
 private func ebColor(_ i: Int) -> Color { ebPalette[i % ebPalette.count] }
-
-private func ebFmt(_ v: Double, currency: String, compact: Bool) -> String {
-    if compact {
-        let sym = NumberFormatter().then { $0.numberStyle = .currency; $0.currencyCode = currency }.currencySymbol ?? "$"
-        if abs(v) >= 1_000_000 { return sym + String(format: "%.1fM", v / 1_000_000) }
-        if abs(v) >= 1_000     { return sym + String(format: "%.1fK", v / 1_000) }
-    }
-    let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = currency; f.maximumFractionDigits = 0
-    return f.string(from: NSNumber(value: v)) ?? "\(v)"
-}
-
-private extension NumberFormatter {
-    func then(_ block: (NumberFormatter) -> Void) -> NumberFormatter { block(self); return self }
-}
 
 private struct EBDonut: View {
     let slices: [WExpenseBreakdownData.Slice]
@@ -129,7 +115,7 @@ private struct EBMedium: View {
                                 Circle().fill(ebColor(s.colorIndex)).frame(width: 8, height: 8)
                                 Text(s.label).font(.caption).lineLimit(1)
                                 Spacer()
-                                Text(ebFmt(s.amount, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                                Text(widgetAmount(s.amount, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                                     .font(.caption).fontWeight(.semibold).foregroundStyle(.secondary)
                             }
                         }
@@ -153,17 +139,18 @@ private struct EBLarge: View {
                 Text("No expenses this month").font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 Spacer()
             } else {
-                Spacer()
-                HStack { Spacer(); EBDonut(slices: entry.data.slices).frame(width: 120, height: 120); Spacer() }
-                Spacer()
+                // Takes the room the list leaves, so nothing is pushed out of the widget.
+                EBDonut(slices: entry.data.slices)
+                    .frame(maxWidth: 140, maxHeight: 140)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Divider()
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(entry.data.slices.prefix(8)) { s in
+                    ForEach(entry.data.slices.prefix(6)) { s in
                         HStack(spacing: 10) {
                             Circle().fill(ebColor(s.colorIndex)).frame(width: 8, height: 8)
                             Text(s.label).font(.subheadline).lineLimit(1)
                             Spacer()
-                            Text(ebFmt(s.amount, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
+                            Text(widgetAmount(s.amount, currency: entry.data.currencyCode, compact: entry.data.compactNumber))
                                 .font(.subheadline).fontWeight(.semibold).foregroundStyle(.secondary)
                             Text(String(format: "%.0f%%", s.value))
                                 .font(.caption).foregroundStyle(.tertiary)
